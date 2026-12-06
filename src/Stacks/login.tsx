@@ -5,19 +5,19 @@ import { TouchableOpacity } from 'react-native';
 import Title from '../components/Title';
 import TextField from '../components/TextField';
 import AuthContext from '../contexts/AuthContext';
+import type { RootStackScreenProps } from '../types';
 
-
-export default function Login({ navigation }) {
+export default function Login({ navigation }: RootStackScreenProps<'Login'>) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const { login } = useContext(AuthContext);
 
+  // Após o login, o Routes troca para as telas logadas automaticamente.
   const handleLogin = async () => {
     try {
       await login(email, password);
-      navigation.navigate('Tabs');
     } catch (error) {
-      console.error('Erro ao fazer login:', error.message);
+      console.error('Erro ao fazer login:', error instanceof Error ? error.message : error);
     }
   };
 
@@ -30,7 +30,6 @@ export default function Login({ navigation }) {
           placeHolderText="Insira seu endereço de E-mail"
           value={email}
           onChangeText={(val) => setEmail(val)}
-          inputProps={{ color: 'white', bg: 'gray.800' }}
         />
         <TextField
           labelText="Senha"
@@ -38,7 +37,6 @@ export default function Login({ navigation }) {
           secureTextEntry
           value={password}
           onChangeText={(val) => setPassword(val)}
-          inputProps={{ color: 'white', bg: 'gray.800' }}
         />
       </Box>
       <Button onPress={handleLogin} w="100%" bg="green.500" mt={10} borderRadius="lg">

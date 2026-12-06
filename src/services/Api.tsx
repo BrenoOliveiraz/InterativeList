@@ -1,11 +1,15 @@
 import { auth, db } from "./FirebaseConfig";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { doc, setDoc, collection, onSnapshot, updateDoc, deleteDoc, query, where, getDocs, getDoc } from "firebase/firestore";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import type { ListItem, ShoppingList } from "../types";
+
+type ListsSetter = Dispatch<SetStateAction<ShoppingList[]>>;
 
 
 ///////////////////LÓGIA DE REGISTRO FIRESTORE/////////////////////////////
-export async function handleRegistration(formData: { nome: string; email: string; senha: string }, navigation: any) {
+// Após o cadastro o Firebase já autentica o usuário, e o Routes troca para as telas logadas automaticamente.
+export async function handleRegistration(formData: { nome: string; email: string; senha: string }) {
     try {
 
         const userCredential = await createUserWithEmailAndPassword(auth, formData.email, formData.senha);
@@ -20,9 +24,6 @@ export async function handleRegistration(formData: { nome: string; email: string
         });
 
         console.log("Dados do usuário salvos no Firestore!");
-
-
-        navigation.navigate("Main");
     } catch (error) {
         console.error("Erro ao criar usuário: ", error);
     }
@@ -32,7 +33,7 @@ export async function handleRegistration(formData: { nome: string; email: string
 
 
 ////////////////////LÓGICA DAS LISTAS NO FIRESTORE/////////////////////////////////////////
-export async function handleSaveList(listName: string, items: any[], navigation: any) {
+export async function handleSaveList(listName: string, items: unknown[], navigation: { goBack: () => void }) {
     if (!listName.trim()) return;
 
     const user = auth.currentUser;
@@ -61,7 +62,7 @@ export async function handleSaveList(listName: string, items: any[], navigation:
 }
 
 // BUSCAR LISTAS (Garante que busca listas onde o usuário é dono ou convidado)
-export function fetchUserLists(setUserLists: (lists: any[]) => void) {
+export function fetchUserLists(setUserLists: (lists: ShoppingList[]) => void) {
     const user = auth.currentUser;
     if (!user) return;
 
@@ -71,7 +72,7 @@ export function fetchUserLists(setUserLists: (lists: any[]) => void) {
     const q = query(userListsRef, where("ownerId", "==", user.uid));
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-        const lists = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const lists = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as ShoppingList);
         // Opcional: ordenar localmente se desejar
         setUserLists(lists);
     });
@@ -90,7 +91,7 @@ export async function handleRemoveList(itemId: string) {
 }
 
 // ORDEM DAS LISTAS (Mantive sua lógica de atualização)
-export async function handleUpdateListOrder(data: any[]) {
+export async function handleUpdateListOrder(data: ShoppingList[]) {
     try {
         for (const list of data) {
             const listRef = doc(db, 'lists', list.id);
@@ -111,7 +112,12 @@ export async function handleUpdateListOrder(data: any[]) {
 
 /////////////////LÓGICA DOS ITENS DAS LISTAS NO FIRESTORE///////////////////////
 
-export const fetchItems = async (listName, setItems, setLoading, setError) => {
+export const fetchItems = async (
+    listName: string,
+    setItems: ListsSetter,
+    setLoading: (loading: boolean) => void,
+    setError: (error: string | null) => void,
+) => {
     setLoading(true);
     setError(null);
 
@@ -119,9 +125,9 @@ export const fetchItems = async (listName, setItems, setLoading, setError) => {
         const userListsRef = collection(db, 'lists');
         const q = query(userListsRef, where('name', '==', listName));
         const querySnapshot = await getDocs(q);
-        const fetchedLists = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const fetchedLists = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as ShoppingList);
 
-        const itemsWithIndex = fetchedLists[0]?.items.map((item, index) => ({
+        const itemsWithIndex = fetchedLists[0]?.items?.map((item, index) => ({
             ...item,
             originalIndex: index
         })) || [];
@@ -135,7 +141,7 @@ export const fetchItems = async (listName, setItems, setLoading, setError) => {
     }
 };
 
-export const updateItemOrder = async (items, setItems) => {
+export const updateItemOrder = async (items: ListItem[], setItems: ListsSetter) => {
     setItems(prevItems => {
         const updatedItems = [...prevItems];
         updatedItems[0].items = items;
@@ -152,14 +158,15 @@ export const updateItemOrder = async (items, setItems) => {
 
 
 
-export const handleCheckboxChange = async (itemId, isSelected, setItems) => {
+export const handleCheckboxChange = async (itemId: string, isSelected: boolean, setItems: ListsSetter) => {
     try {
 
         const listsRef = collection(db, 'lists');
         const snapshot = await getDocs(listsRef);
 
         for (const docSnap of snapshot.docs) {
-            const listData = docSnap.data();
+            const listData = docSnap.data() as Omit<ShoppingList, 'id'>;
+            if (!listData.items) continue;
             const itemIndex = listData.items.findIndex((item) => item.id === itemId);
 
             if (itemIndex !== -1) {

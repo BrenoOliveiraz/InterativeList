@@ -1,50 +1,19 @@
-import React, { useState, useEffect } from 'react';
-import { Alert } from 'react-native';
-import { db, auth } from '../services/FirebaseConfig'; 
-import { doc, getDoc } from 'firebase/firestore';
-import { Center, Text, Spinner } from 'native-base';
+import React, { useEffect } from 'react';
+import { Center, Spinner } from 'native-base';
+import type { RootStackScreenProps } from '../types';
 
-const InitialScreen = ({ navigation }:any) => {
-  const [isLoading, setIsLoading] = useState(true);
-
+// Esta tela só é exibida quando não há usuário logado (ver Routes.tsx).
+// Quando o usuário faz login, o Routes troca automaticamente para as telas autenticadas.
+const InitialScreen = ({ navigation }: RootStackScreenProps<'InitialScreen'>) => {
   useEffect(() => {
-    const fetchUser = async () => {
-      const user = auth.currentUser;
-      if (user) {
-        try {
-          
-          const userDoc = await getDoc(doc(db, 'users', user.uid));
-          if (userDoc.exists()) {
-      
-            navigation.navigate('MainScreen');
-          } else {
-      
-            navigation.navigate('Login');
-          }
-        } catch (error) {
-          console.error('Erro ao buscar dados do usuário:', error);
-          Alert.alert('Erro ao buscar dados do usuário.');
-          navigation.navigate('Login'); 
-        }
-      } else {
-  
-        navigation.navigate('Login');
-      }
-      setIsLoading(false);
-    };
-
-    fetchUser();
+    navigation.replace('Login');
   }, [navigation]);
 
-  if (isLoading) {
-    return (
-      <Center flex={1} bg="gray.900">
-        <Spinner color="blue.500" />
-      </Center>
-    ); 
-  }
-
-  return null; 
+  return (
+    <Center flex={1} bg="gray.900">
+      <Spinner color="blue.500" />
+    </Center>
+  );
 };
 
 export default InitialScreen;

@@ -1,6 +1,7 @@
 // App.tsx
 import React from 'react';
-import { NativeBaseProvider, StatusBar } from 'native-base';
+import { NativeBaseProvider } from 'native-base';
+import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Routes from './src/Routes';
 import { AuthProvider } from './src/contexts/AuthContext';
@@ -21,7 +22,7 @@ export default function App() {
       <NativeBaseProvider>
         <AuthProvider>
           <GestureHandlerRootView style={{ flex: 1 }}>
-            <StatusBar barStyle='light-content' translucent backgroundColor='transparent' />
+            <StatusBar style="light" />
             <Routes />
           </GestureHandlerRootView>
         </AuthProvider>

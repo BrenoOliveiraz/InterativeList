@@ -1,19 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { VStack, Box, Button, Text, Spinner, Pressable, Icon, HStack, IconButton } from 'native-base';
-import { useRoute, useNavigation } from '@react-navigation/native';
 import { collection, query, where, getDocs, updateDoc, doc } from 'firebase/firestore';
-import { auth, db } from '../services/FirebaseConfig';
-import DraggableFlatList from 'react-native-draggable-flatlist';
+import { db } from '../services/FirebaseConfig';
+import DraggableFlatList, { type RenderItemParams } from 'react-native-draggable-flatlist';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Alert as RNAlert, StyleSheet, Animated } from 'react-native';
+import type { ListItem, RootStackScreenProps, ShoppingList } from '../types';
 
-export default function EditList() {
-    const [items, setItems] = useState([]); 
-    const [loading, setLoading] = useState(true); 
-    const [error, setError] = useState(null); 
-    const [listId, setListId] = useState(null); 
-    const route = useRoute();
-    const navigation = useNavigation();
+export default function EditList({ route, navigation }: RootStackScreenProps<'EditList'>) {
+    const [items, setItems] = useState<ListItem[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+    const [listId, setListId] = useState<string | null>(null);
 
     const { listName } = route.params;
 
@@ -34,7 +32,7 @@ export default function EditList() {
                 const userListsRef = collection(db, 'lists');
                 const q = query(userListsRef, where('name', '==', listName));
                 const querySnapshot = await getDocs(q);
-                const fetchedLists = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                const fetchedLists = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as ShoppingList);
 
                 if (fetchedLists.length > 0) {
                     setItems(fetchedLists[0]?.items || []);
@@ -51,20 +49,11 @@ export default function EditList() {
         fetchItems();
     }, [listName]);
 
-    useEffect(() => {
-        // Definindo a função de atualização no options da navegação
-        navigation.setOptions({
-            onUpdate: () => {
-                console.log('Atualizar lista');
-            },
-        });
-    }, [navigation]);
-
-    const handleDragEnd = async ({ data }) => {
+    const handleDragEnd = async ({ data }: { data: ListItem[] }) => {
         setItems(data); 
     };
 
-    const handleRemoveItem = (itemToRemove) => {
+    const handleRemoveItem = (itemToRemove: ListItem) => {
         RNAlert.alert(
             "Confirmar Remoção",
             "Você realmente deseja remover este item?",
@@ -96,9 +85,6 @@ export default function EditList() {
             const listRef = doc(db,'lists', listId);
             await updateDoc(listRef, { items });
             console.log('Alterações salvas no Firestore');
-            // Acessando a função onUpdate diretamente via navigation
-            const parent = navigation.getParent();
-            parent?.getState().routes.find(r => r.name === "ListScreen")?.params?.onUpdate?.();
             navigation.goBack();
         } catch (error) {
             console.error('Erro ao salvar alterações no Firestore:', error);
@@ -108,7 +94,7 @@ export default function EditList() {
         }
     };
 
-    const renderItem = ({ item, index, drag }) => (
+    const renderItem = ({ item, drag }: RenderItemParams<ListItem>) => (
         <Pressable onLongPress={drag} key={item.id}> 
             <Animated.View style={[styles.card, { transform: [{ translateX: shakeAnimation }] }]} >
                 <Box

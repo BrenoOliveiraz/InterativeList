@@ -5,6 +5,7 @@ import { db } from '../services/FirebaseConfig';
 export default function useSaldo(listId: string) {
   const [rawSaldo, setRawSaldo] = useState<string>('0'); 
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     // Segurança: Se não houver ID, não tenta buscar nada
@@ -20,9 +21,11 @@ export default function useSaldo(listId: string) {
         const saldoDaLista = docSnap.data().saldo ?? 0;
         setRawSaldo(Math.round(saldoDaLista * 100).toString());
       }
+      setError(null);
       setLoading(false);
     }, (err) => {
       console.error("Erro ao carregar saldo:", err);
+      setError('Erro ao carregar saldo');
       setLoading(false);
     });
 
@@ -53,5 +56,5 @@ export default function useSaldo(listId: string) {
     }).format(valueInCents / 100);
   };
 
-  return { rawSaldo, loading, handleSaldoChange, formatToBRL };
+  return { rawSaldo, loading, error, handleSaldoChange, formatToBRL };
 }

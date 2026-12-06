@@ -6,12 +6,8 @@ import Title from '../components/Title';
 import { doc, setDoc, collection } from 'firebase/firestore';
 import { MaterialIcons } from '@expo/vector-icons';
 import { handleSaveList } from '../services/Api';
+import type { RootStackScreenProps } from '../types';
 
-interface AddListProps {
-  navigation: {
-    navigate: (screen: string) => void;
-  };
-}
 
 interface Item {
   id: string;
@@ -19,7 +15,7 @@ interface Item {
   price: number | null;
 }
 
-const AddList: React.FC<AddListProps> = ({ navigation }) => {
+const AddList = ({ navigation }: RootStackScreenProps<'AddList'>) => {
   const [listName, setListName] = useState<string>('');
   const [itemName, setItemName] = useState<string>('');
   const [itemPrice, setItemPrice] = useState<string>(''); 

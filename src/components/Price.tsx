@@ -2,7 +2,13 @@ import React from 'react';
 import { View, TextInput, StyleSheet } from 'react-native';
 import { usePrice } from '../hooks/usePrice';
 
-const Price = ({ id, onChange }) => {
+interface PriceProps {
+  id: string;
+  initialPrice?: string | number | null;
+  onChange?: (id: string, price: number) => void;
+}
+
+const Price = ({ id, onChange }: PriceProps) => {
     
   const { price, placeholderPrice, updatePrice } = usePrice(id, onChange);
 

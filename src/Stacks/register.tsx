@@ -6,13 +6,7 @@ import TextField from '../components/TextField';
 import { handleRegistration } from '../services/Api';
 
 
-type LoginProps = {
-    navigation: {
-        navigate: (screen: string) => void;
-    };
-};
-
-export default function FormRegister({ navigation }: LoginProps) {
+export default function FormRegister() {
     const [numSession, setNumSession] = useState(0);
     const [formData, setFormData] = useState({
         nome: '',
@@ -25,7 +19,7 @@ export default function FormRegister({ navigation }: LoginProps) {
         if (numSession < sessions.length - 1) {
             setNumSession(numSession + 1);
         } else {
-            handleRegistration(formData, navigation);
+            handleRegistration(formData);
         }
     }
 
@@ -37,7 +31,7 @@ export default function FormRegister({ navigation }: LoginProps) {
 
 
 
-    function handleChange(text, label) {
+    function handleChange(text: string, label: string) {
         setFormData({ ...formData, [label.toLowerCase()]: text });
     }
 

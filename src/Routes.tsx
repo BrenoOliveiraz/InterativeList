@@ -11,10 +11,9 @@ import EditList from './Stacks/editList';
 import InitialScreen from './Stacks/InitialScreen';
 import Login from './Stacks/login';
 import FormRegister from './Stacks/register';
+import type { RootStackParamList } from './types';
 
-
-
-const Stack = createNativeStackNavigator();
+const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function Routes() {
   const { user } = useContext(AuthContext);

@@ -1,10 +1,13 @@
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import React from 'react';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { handleCheckboxChange } from '../services/Api';
+import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
+interface CheckboxProps {
+  id: string;
+  selected: boolean;
+  setSelected: (value: boolean) => void;
+}
 
-
-export default function CheckboxYT({ id, selected, setSelected }) {
+export default function CheckboxYT({ selected, setSelected }: CheckboxProps) {
   const toggle = () => {
     setSelected(!selected);
   };

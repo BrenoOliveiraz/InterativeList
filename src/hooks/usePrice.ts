@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { collection, doc, getDocs, updateDoc } from 'firebase/firestore';
 import { db } from '../services/FirebaseConfig';
+import type { ListItem } from '../types';
 
 const STORAGE_KEY_PREFIX = 'priceState_';
 
@@ -28,9 +29,9 @@ export const usePrice = (id: string, onChange?: (id: string, price: number) => v
         const snapshot = await getDocs(collection(db, 'lists'));
         for (const docSnap of snapshot.docs) {
           const data = docSnap.data();
-          const item = data.items?.find((item) => item.id === id);
+          const item = (data.items as ListItem[] | undefined)?.find((item) => item.id === id);
           if (item?.price) {
-            setPlaceholderPrice(item.price);
+            setPlaceholderPrice(String(item.price));
             break;
           }
         }
@@ -58,9 +59,10 @@ export const usePrice = (id: string, onChange?: (id: string, price: number) => v
       const snapshot = await getDocs(collection(db, 'lists'));
       for (const docSnap of snapshot.docs) {
         const data = docSnap.data();
-        const itemIndex = data.items?.findIndex((item) => item.id === id);
-        if (itemIndex !== -1) {
-          const updatedItems = [...data.items];
+        const items = data.items as ListItem[] | undefined;
+        const itemIndex = items?.findIndex((item) => item.id === id) ?? -1;
+        if (items && itemIndex !== -1) {
+          const updatedItems = [...items];
           updatedItems[itemIndex].price = newPrice;
           const listRef = doc(db, 'lists', docSnap.id);
           await updateDoc(listRef, { items: updatedItems });

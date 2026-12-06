@@ -1,0 +1,38 @@
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+
+export interface ListItem {
+  id: string;
+  name: string;
+  selected?: boolean;
+  price?: string | number | null;
+  originalIndex?: number;
+}
+
+export interface ShoppingList {
+  id: string;
+  name: string;
+  items?: ListItem[];
+  saldo?: number;
+  sharedWith?: string[];
+  ownerId?: string;
+}
+
+export type RootStackParamList = {
+  Tabs: undefined;
+  ShareListScreen: { listId: string };
+  AddList: undefined;
+  ListScreen: { listId: string; listName: string };
+  EditList: { listName: string };
+  InitialScreen: undefined;
+  Login: undefined;
+  FormRegister: undefined;
+};
+
+export type RootStackScreenProps<T extends keyof RootStackParamList> =
+  NativeStackScreenProps<RootStackParamList, T>;
+
+declare global {
+  namespace ReactNavigation {
+    interface RootParamList extends RootStackParamList {}
+  }
+}

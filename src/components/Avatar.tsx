@@ -1,20 +1,18 @@
 import React from "react";
 import { Avatar, Icon, Popover, VStack, Text, Pressable } from "native-base";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
 import { auth } from "../services/FirebaseConfig";
 import { HandleUser } from "../services/Api";
 
 
 const AvatarWithDropdown = () => {
-    const navigation = useNavigation();
     const userData = HandleUser();
 
+    // Ao deslogar, o Routes volta para a tela de login automaticamente.
     const handleLogout = async () => {
         try {
             await auth.signOut();
             console.log("Usuário deslogado");
-            navigation.navigate("Login");
         } catch (error) {
             console.error("Erro ao deslogar:", error);
         }

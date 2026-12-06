@@ -2,15 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { VStack, Box, Button, Text, Icon, IconButton, Menu, Pressable, Progress, HStack } from 'native-base';
 import { useNavigation } from '@react-navigation/native';
 import { Alert as RNAlert } from 'react-native';
-import DraggableFlatList from 'react-native-draggable-flatlist';
+import DraggableFlatList, { type RenderItemParams } from 'react-native-draggable-flatlist';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { fetchUserLists, handleUpdateListOrder, handleRemoveList } from '../services/Api';
 import { auth } from '../services/FirebaseConfig';
 import Title from '../components/Title';
+import type { ListItem, ShoppingList } from '../types';
 
 export default function MyListsScreen() {
-    const [userLists, setUserLists] = useState([]);
+    const [userLists, setUserLists] = useState<ShoppingList[]>([]);
     const navigation = useNavigation();
 
     useEffect(() => {
@@ -23,18 +24,18 @@ export default function MyListsScreen() {
     }, []);
 
     // NOVO: Função para calcular a porcentagem de conclusão
-    const calculateProgress = (items) => {
+    const calculateProgress = (items?: ListItem[]) => {
         if (!items || items.length === 0) return 0;
         const selectedCount = items.filter(item => item.selected).length;
         return (selectedCount / items.length) * 100;
     };
 
-    const handleDragEnd = async ({ data }) => {
+    const handleDragEnd = async ({ data }: { data: ShoppingList[] }) => {
         setUserLists(data);
         await handleUpdateListOrder(data);
     };
 
-    const handleRemoveItem = (itemId) => {
+    const handleRemoveItem = (itemId: string) => {
         RNAlert.alert(
             "Confirmar Remoção",
             "Você realmente deseja remover esta lista?",
@@ -45,7 +46,7 @@ export default function MyListsScreen() {
         );
     };
 
-    const handleOpenMenu = (itemId) => {
+    const handleOpenMenu = (itemId: string) => {
         navigation.navigate('ShareListScreen', { listId: itemId });
     };
 
@@ -53,20 +54,19 @@ export default function MyListsScreen() {
         navigation.navigate('AddList');
     };
 
-    const handleListPress = (listId, listName) => {
+    const handleListPress = (listId: string, listName: string) => {
         navigation.navigate('ListScreen', { listId, listName });
     };
 
     const handleLogout = async () => {
         try {
             await auth.signOut();
-            navigation.navigate('Login');
         } catch (error) {
             console.error('Logout falhou', error);
         }
     };
 
-    const renderItem = ({ item, drag }) => {
+    const renderItem = ({ item, drag }: RenderItemParams<ShoppingList>) => {
         // MODIFICADO: Cálculo do progresso e contagem de itens
         const progressValue = calculateProgress(item.items);
         const totalItems = item.items?.length || 0;
@@ -101,7 +101,6 @@ export default function MyListsScreen() {
                             w="40"
                             borderRadius="md"
                             bg="white"
-                            _item={{ _text: { color: 'white' } }}
                             trigger={(triggerProps) => (
                                 <Pressable {...triggerProps}>
                                     <Icon

@@ -4,11 +4,12 @@ import { useNavigation } from '@react-navigation/native';
 import { collection, query, where, onSnapshot, doc, deleteDoc } from 'firebase/firestore';
 import { auth, db } from '../services/FirebaseConfig';
 import Title from '../components/Title';
+import type { ShoppingList } from '../types';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Alert as RNAlert } from 'react-native';
 
 export default function SharedListsScreen() {
-    const [sharedLists, setSharedLists] = useState([]);
+    const [sharedLists, setSharedLists] = useState<ShoppingList[]>([]);
     const navigation = useNavigation();
 
 const fetchSharedLists = () => {
@@ -21,7 +22,7 @@ const fetchSharedLists = () => {
     const q = query(userListsRef, where('sharedWith', 'array-contains', user.email.toLowerCase())); 
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-        const lists = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const lists = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as ShoppingList);
 
         // FILTRO: Só mostra listas onde o ownerId é DIFERENTE do seu UID
         const onlySharedWithMe = lists.filter(list => list.ownerId !== user.uid);
@@ -43,7 +44,7 @@ const fetchSharedLists = () => {
     }, []);
 
   
-    const handleRemoveItem = (itemId) => {
+    const handleRemoveItem = (itemId: string) => {
         RNAlert.alert(
             "Confirmar Remoção",
             "Você realmente deseja remover esta lista?",
@@ -73,7 +74,7 @@ const fetchSharedLists = () => {
     };
 
     
-    const renderItem = ({ item }) => (
+    const renderItem = ({ item }: { item: ShoppingList }) => (
         <Box
             key={item.id}
             p={4}
@@ -107,7 +108,7 @@ const fetchSharedLists = () => {
         </Box>
     );
 
-    const handleListPress = (listId, listName ) => {
+    const handleListPress = (listId: string, listName: string) => {
         navigation.navigate('ListScreen', { listId, listName });
     };
 
