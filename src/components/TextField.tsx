@@ -1,47 +1,56 @@
 import React from 'react';
-import { FormControl, type IInputProps, Input } from 'native-base';
+import type { TextInputProps } from 'react-native';
+import {
+  FormControl,
+  FormControlError,
+  FormControlErrorText,
+  FormControlLabel,
+  FormControlLabelText,
+} from './ui/form-control';
+import { Input, InputField } from './ui/input';
+import { colors } from '../theme';
 
-interface TextFieldProps extends IInputProps {
-  placeHolderText: string;
+interface TextFieldProps extends Omit<TextInputProps, 'placeholder'> {
   labelText: string;
-  secureTextEntry?: boolean;
-  value?: string;
-  onChangeText?: (text: string) => void;
+  placeHolderText: string;
   errorText?: string | null;
+  /** "canvas": direto sobre o fundo da tela; "card": dentro de um cartão. */
+  surface?: 'canvas' | 'card';
+  className?: string;
 }
 
 export default function TextField({
-  placeHolderText,
   labelText,
-  secureTextEntry = false,
-  value,
-  onChangeText,
+  placeHolderText,
   errorText,
-  ...rest
+  surface = 'canvas',
+  className = '',
+  ...inputProps
 }: TextFieldProps) {
   return (
-    <FormControl isInvalid={!!errorText} mb={4}>
-      <FormControl.Label _text={{ color: 'gray.300', fontSize: 'sm' }}>{labelText}</FormControl.Label>
+    <FormControl isInvalid={!!errorText} className={`mb-4 ${className}`}>
+      <FormControlLabel className="mb-1">
+        <FormControlLabelText className="text-sm text-soft-text">{labelText}</FormControlLabelText>
+      </FormControlLabel>
       <Input
-        placeholder={placeHolderText}
-        placeholderTextColor="gray.400"
-        w="100%"
-        h={12}
-        fontSize="md"
-        color="white"
-        bg="gray.800"
-        borderColor={errorText ? 'red.500' : 'gray.700'}
-        borderRadius="xl"
-        _focus={{ borderColor: 'cyan.400', bg: 'gray.800' }}
-        _invalid={{ borderColor: 'red.500' }}
-        secureTextEntry={secureTextEntry}
-        value={value}
-        onChangeText={onChangeText}
-        accessibilityLabel={labelText}
-        {...rest}
-      />
+        className={`h-12 rounded-xl px-4 ${
+          surface === 'canvas' ? 'border-aisle-gray bg-cart-shell' : 'border-transparent bg-aisle-gray'
+        } data-[focus=true]:border-aisle-cyan data-[invalid=true]:border-danger-red`}
+      >
+        <InputField
+          placeholder={placeHolderText}
+          placeholderTextColor={colors.mutedLabel}
+          accessibilityLabel={labelText}
+          className="text-base text-paper-white"
+          {...inputProps}
+        />
+      </Input>
       {errorText ? (
-        <FormControl.ErrorMessage _text={{ color: 'red.400', fontSize: 'xs' }}>{errorText}</FormControl.ErrorMessage>
+        <FormControlError className="mt-1">
+          <FormControlErrorText className="text-xs text-deficit-coral" accessibilityLiveRegion="polite">
+            {errorText}
+          </FormControlErrorText>
+        </FormControlError>
       ) : null}
     </FormControl>
   );

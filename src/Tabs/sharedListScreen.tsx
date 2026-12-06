@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, FlatList } from 'react-native';
-import { Icon, IconButton, Spinner, Text, VStack } from 'native-base';
 import { useNavigation } from '@react-navigation/native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 
+import { VStack } from '../components/ui/vstack';
+import { Text } from '../components/ui/text';
+import { Spinner } from '../components/ui/spinner';
 import Screen from '../components/Screen';
 import ScreenHeader from '../components/ScreenHeader';
 import ListCard from '../components/ListCard';
+import IconAction from '../components/IconAction';
 import { fetchSharedLists, leaveSharedList } from '../services/Api';
+import { colors } from '../theme';
 import { dataErrorMessage } from '../utils/errors';
 import type { ShoppingList } from '../types';
 
@@ -51,21 +54,27 @@ export default function SharedListsScreen() {
   };
 
   const body = () => {
-    if (loading) return <Spinner color="cyan.400" size="lg" flex={1} accessibilityLabel="Carregando listas" />;
+    if (loading) {
+      return (
+        <VStack className="flex-1 items-center justify-center">
+          <Spinner size="large" color={colors.aisleCyan} accessibilityLabel="Carregando listas" />
+        </VStack>
+      );
+    }
 
     if (error) {
       return (
-        <VStack flex={1} justifyContent="center" alignItems="center" px={6}>
-          <Text color="gray.300" textAlign="center" accessibilityLiveRegion="polite">{error}</Text>
+        <VStack className="flex-1 items-center justify-center px-6">
+          <Text className="text-center text-soft-text" accessibilityLiveRegion="polite">{error}</Text>
         </VStack>
       );
     }
 
     if (sharedLists.length === 0) {
       return (
-        <VStack flex={1} justifyContent="center" alignItems="center" px={6} space={2}>
-          <Text color="white" fontSize="md" fontWeight="medium">Nada compartilhado ainda</Text>
-          <Text color="gray.400" textAlign="center">
+        <VStack className="flex-1 items-center justify-center gap-2 px-6">
+          <Text className="text-base font-medium text-paper-white">Nada compartilhado ainda</Text>
+          <Text className="text-center text-muted-label">
             Quando alguém compartilhar uma lista com o seu e-mail, ela aparece aqui.
           </Text>
         </VStack>
@@ -82,15 +91,12 @@ export default function SharedListsScreen() {
             list={item}
             onPress={() => navigation.navigate('ListScreen', { listId: item.id, listName: item.name })}
             action={
-              <IconButton
+              <IconAction
+                icon="exit-to-app"
+                label={`Sair da lista ${item.name}`}
+                color={colors.softText}
                 onPress={() => confirmLeave(item)}
-                accessibilityLabel={`Sair da lista ${item.name}`}
-                variant="ghost"
-                borderRadius="full"
-                p={3}
-                m={1}
-                _pressed={{ bg: 'gray.700' }}
-                icon={<Icon as={MaterialCommunityIcons} name="exit-to-app" size="md" color="gray.300" />}
+                className="m-1"
               />
             }
           />

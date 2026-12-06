@@ -1,20 +1,24 @@
-// Tokens do DESIGN.md ("O Carrinho Noturno").
-// Use estes valores em estilos fora do native-base (StyleSheet, navegação, ícones).
-// Nas props do native-base, os nomes equivalentes são gray.900/800/700, green.500, cyan.400 etc.
+import tokens from './tokens';
+
+// Tokens do DESIGN.md para estilos fora do Tailwind (StyleSheet, navegação, ícones).
+// Nas telas, prefira as classes: bg-night-ink, text-muted-label, border-aisle-cyan…
+const c = tokens.colors;
+
 export const colors = {
-  nightInk: '#171717',
-  cartShell: '#262626',
-  aisleGray: '#404040',
-  liftedGray: '#525252',
-  mutedLabel: '#a3a3a3',
-  softText: '#d4d4d4',
-  paperWhite: '#ffffff',
-  receiptGreen: '#22c55e',
-  surplusGreen: '#4ade80',
-  balanceMint: '#86efac',
-  aisleCyan: '#22d3ee',
-  deficitCoral: '#f87171',
-  dangerRed: '#ef4444',
+  nightInk: c['night-ink'],
+  cartShell: c['cart-shell'],
+  aisleGray: c['aisle-gray'],
+  liftedGray: c['lifted-gray'],
+  mutedLabel: c['muted-label'],
+  softText: c['soft-text'],
+  paperWhite: c['paper-white'],
+  receiptGreen: c['receipt-green'],
+  surplusGreen: c['surplus-green'],
+  balanceMint: c['balance-mint'],
+  aisleCyan: c['aisle-cyan'],
+  aisleCyanStrong: c['aisle-cyan-strong'],
+  deficitCoral: c['deficit-coral'],
+  dangerRed: c['danger-red'],
 } as const;
 
 /** Alvo de toque mínimo: 48 dp (Android) cobre os 44 pt do iOS. */

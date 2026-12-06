@@ -1,14 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { Alert } from 'react-native';
-import { Box, Button, Icon, IconButton, Menu, Spinner, Text, VStack } from 'native-base';
+import { Alert, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import DraggableFlatList, { type RenderItemParams } from 'react-native-draggable-flatlist';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
+import { Box } from '../components/ui/box';
+import { VStack } from '../components/ui/vstack';
+import { Text } from '../components/ui/text';
+import { Spinner } from '../components/ui/spinner';
+import { Menu, MenuItem, MenuItemLabel } from '../components/ui/menu';
 import Screen from '../components/Screen';
 import ScreenHeader from '../components/ScreenHeader';
 import ListCard from '../components/ListCard';
+import IconAction from '../components/IconAction';
+import AppButton from '../components/AppButton';
 import { fetchUserLists, handleRemoveList, handleUpdateListOrder } from '../services/Api';
+import { colors } from '../theme';
 import { dataErrorMessage } from '../utils/errors';
 import type { ShoppingList } from '../types';
 
@@ -66,54 +73,62 @@ export default function MyListsScreen() {
       onPress={() => navigation.navigate('ListScreen', { listId: item.id, listName: item.name })}
       action={
         <Menu
-          w="48"
-          bg="gray.700"
-          borderColor="gray.600"
           placement="bottom right"
+          offset={4}
+          className="min-w-[192px] border-lifted-gray bg-aisle-gray"
           trigger={(triggerProps) => (
-            <IconButton
+            <IconAction
               {...triggerProps}
-              accessibilityLabel={`Opções da lista ${item.name}`}
-              variant="ghost"
-              borderRadius="full"
-              p={3}
-              m={1}
-              _pressed={{ bg: 'gray.700' }}
-              icon={<Icon as={MaterialCommunityIcons} name="dots-vertical" size="md" color="gray.300" />}
+              icon="dots-vertical"
+              label={`Opções da lista ${item.name}`}
+              color={colors.softText}
+              className="m-1"
             />
           )}
         >
-          <Menu.Item
+          <MenuItem
+            key="share"
+            textValue="Compartilhar"
             onPress={() => navigation.navigate('ShareListScreen', { listId: item.id })}
-            _text={{ color: 'white' }}
-            _pressed={{ bg: 'gray.600' }}
+            className="min-h-12 data-[active=true]:bg-lifted-gray"
           >
-            Compartilhar
-          </Menu.Item>
-          <Menu.Item onPress={() => confirmRemove(item)} _text={{ color: 'red.400' }} _pressed={{ bg: 'gray.600' }}>
-            Remover lista
-          </Menu.Item>
+            <MenuItemLabel className="text-base text-paper-white">Compartilhar</MenuItemLabel>
+          </MenuItem>
+          <MenuItem
+            key="remove"
+            textValue="Remover lista"
+            onPress={() => confirmRemove(item)}
+            className="min-h-12 data-[active=true]:bg-lifted-gray"
+          >
+            <MenuItemLabel className="text-base text-deficit-coral">Remover lista</MenuItemLabel>
+          </MenuItem>
         </Menu>
       }
     />
   );
 
   const body = () => {
-    if (loading) return <Spinner color="cyan.400" size="lg" flex={1} accessibilityLabel="Carregando listas" />;
+    if (loading) {
+      return (
+        <VStack className="flex-1 items-center justify-center">
+          <Spinner size="large" color={colors.aisleCyan} accessibilityLabel="Carregando listas" />
+        </VStack>
+      );
+    }
 
     if (error) {
       return (
-        <VStack flex={1} justifyContent="center" alignItems="center" px={6}>
-          <Text color="gray.300" textAlign="center" accessibilityLiveRegion="polite">{error}</Text>
+        <VStack className="flex-1 items-center justify-center px-6">
+          <Text className="text-center text-soft-text" accessibilityLiveRegion="polite">{error}</Text>
         </VStack>
       );
     }
 
     if (userLists.length === 0) {
       return (
-        <VStack flex={1} justifyContent="center" alignItems="center" px={6} space={2}>
-          <Text color="white" fontSize="md" fontWeight="medium">Nenhuma lista ainda</Text>
-          <Text color="gray.400" textAlign="center">
+        <VStack className="flex-1 items-center justify-center gap-2 px-6">
+          <Text className="text-base font-medium text-paper-white">Nenhuma lista ainda</Text>
+          <Text className="text-center text-muted-label">
             Crie uma lista e compartilhe com quem mora com você para fazer a compra juntos.
           </Text>
         </VStack>
@@ -135,20 +150,15 @@ export default function MyListsScreen() {
   return (
     <Screen inTabs>
       <ScreenHeader title="Minhas Listas" />
-      <Box flex={1}>{body()}</Box>
-      <Box py={4}>
-        <Button
+      <View style={{ flex: 1 }}>{body()}</View>
+      <Box className="py-4">
+        <AppButton
+          footer
           onPress={() => navigation.navigate('AddList')}
-          bg="cyan.400"
-          _pressed={{ bg: 'cyan.500' }}
-          borderRadius="2xl"
-          w="100%"
-          h={12}
-          leftIcon={<Icon as={MaterialCommunityIcons} name="plus" size="md" color="gray.900" />}
-          _text={{ color: 'gray.900', fontSize: 'md', fontWeight: 'bold' }}
+          leading={<MaterialCommunityIcons name="plus" size={22} color={colors.nightInk} />}
         >
           Nova Lista
-        </Button>
+        </AppButton>
       </Box>
     </Screen>
   );

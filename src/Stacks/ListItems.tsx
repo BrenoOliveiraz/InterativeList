@@ -1,16 +1,24 @@
 import React, { useMemo, useState } from 'react';
-import { Box, Button, HStack, Icon, IconButton, Pressable, Spinner, Text, VStack } from 'native-base';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { View } from 'react-native';
 import DraggableFlatList, { type RenderItemParams } from 'react-native-draggable-flatlist';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Box } from '../components/ui/box';
+import { HStack } from '../components/ui/hstack';
+import { VStack } from '../components/ui/vstack';
+import { Text } from '../components/ui/text';
+import { Pressable } from '../components/ui/pressable';
+import { Spinner } from '../components/ui/spinner';
 import Screen from '../components/Screen';
 import ScreenHeader from '../components/ScreenHeader';
+import IconAction from '../components/IconAction';
+import AppButton from '../components/AppButton';
 import Price from '../components/Price';
 import Balance from '../components/Balance';
 import Checkbox from '../components/Checkbox';
 import AddItemModal from '../components/ModalItemNovo';
 import useList from '../hooks/useList';
+import { colors } from '../theme';
 import { parsePrice, toCents } from '../utils/money';
 import type { ListItem, RootStackScreenProps } from '../types';
 
@@ -59,15 +67,9 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
     const checked = !!item.selected;
     return (
       <HStack
-        alignItems="center"
-        pl={1}
-        pr={2}
-        py={1}
-        mb={2}
-        borderRadius="lg"
-        bg={isActive ? 'gray.600' : checked ? 'gray.800' : 'gray.700'}
-        borderWidth={isActive ? 2 : 0}
-        borderColor="cyan.400"
+        className={`mb-2 items-center rounded-lg py-1 pl-1 pr-2 ${
+          isActive ? 'border-2 border-aisle-cyan bg-lifted-gray' : checked ? 'bg-cart-shell' : 'bg-aisle-gray'
+        }`}
       >
         <Checkbox
           checked={checked}
@@ -76,10 +78,6 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
         />
 
         <Pressable
-          flex={1}
-          minH={12}
-          justifyContent="center"
-          px={1}
           onPress={() => openEditItem(item)}
           onLongPress={drag}
           delayLongPress={200}
@@ -87,12 +85,11 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
           accessibilityRole="button"
           accessibilityLabel={`Editar ${item.name}`}
           accessibilityHint="Toque e segure para mudar a ordem"
+          className="min-h-12 flex-1 justify-center px-1"
         >
           <Text
-            fontSize="md"
-            color={checked ? 'gray.400' : 'white'}
-            strikeThrough={checked}
             numberOfLines={2}
+            className={`text-base ${checked ? 'text-muted-label line-through' : 'text-paper-white'}`}
           >
             {item.name}
           </Text>
@@ -110,31 +107,33 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
 
   const body = () => {
     if (loading) {
-      return <Spinner color="cyan.400" size="lg" flex={1} accessibilityLabel="Carregando itens" />;
+      return (
+        <VStack className="flex-1 items-center justify-center">
+          <Spinner size="large" color={colors.aisleCyan} accessibilityLabel="Carregando itens" />
+        </VStack>
+      );
     }
 
     if (loadError || missing) {
       return (
-        <VStack flex={1} justifyContent="center" alignItems="center" px={8} space={4}>
-          <Text color="gray.300" textAlign="center" accessibilityLiveRegion="polite">
+        <VStack className="flex-1 items-center justify-center gap-4 px-8">
+          <Text className="text-center text-soft-text" accessibilityLiveRegion="polite">
             {missing ? 'Esta lista não existe mais ou você perdeu o acesso a ela.' : loadError}
           </Text>
-          <Button variant="outline" borderColor="gray.600" h={12} onPress={() => navigation.goBack()}>
-            <Text color="white">Voltar às listas</Text>
-          </Button>
+          <AppButton variant="outline" onPress={() => navigation.goBack()}>
+            Voltar às listas
+          </AppButton>
         </VStack>
       );
     }
 
     if (items.length === 0) {
       return (
-        <VStack flex={1} justifyContent="center" alignItems="center" px={8} space={4}>
-          <Text color="gray.300" textAlign="center">
+        <VStack className="flex-1 items-center justify-center gap-4 px-8">
+          <Text className="text-center text-soft-text">
             A lista está vazia. Adicione o primeiro item e ele aparece para todo mundo que tem acesso.
           </Text>
-          <Button bg="cyan.400" _pressed={{ bg: 'cyan.500' }} h={12} px={6} onPress={openNewItem}>
-            <Text color="gray.900" fontWeight="bold">Adicionar item</Text>
-          </Button>
+          <AppButton onPress={openNewItem}>Adicionar item</AppButton>
         </VStack>
       );
     }
@@ -154,26 +153,24 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
 
   return (
     <Screen padded={false} bottomInset={false}>
-      <Box px={5}>
+      <Box className="px-5">
         <ScreenHeader
           title={listName}
-          titleColor="cyan.400"
+          titleClassName="text-aisle-cyan"
           onBack={() => navigation.goBack()}
           right={
-            <IconButton
+            <IconAction
+              icon="plus-circle"
+              label="Adicionar item"
+              size={32}
+              color={colors.aisleCyan}
               onPress={openNewItem}
-              accessibilityLabel="Adicionar item"
-              variant="ghost"
-              borderRadius="full"
-              p={2}
-              mr={-2}
-              _pressed={{ bg: 'gray.800' }}
-              icon={<Icon as={MaterialCommunityIcons} name="plus-circle" size="2xl" color="cyan.400" />}
+              className="-mr-2"
             />
           }
         />
         {items.length > 0 && (
-          <Text color="gray.400" fontSize="xs" mt={-3} mb={3} accessibilityLiveRegion="polite">
+          <Text className="-mt-3 mb-3 text-xs text-muted-label" accessibilityLiveRegion="polite">
             {checkedCount} de {items.length} itens no carrinho
           </Text>
         )}
@@ -181,25 +178,18 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
 
       {saveError && (
         <Pressable
-          mx={5}
-          mb={3}
-          px={4}
-          py={3}
-          borderRadius="lg"
-          bg="gray.800"
-          borderWidth={1}
-          borderColor="red.400"
           onPress={dismissSaveError}
           accessibilityRole="alert"
           accessibilityHint="Toque para dispensar"
+          className="mx-5 mb-3 rounded-lg border border-deficit-coral bg-cart-shell px-4 py-3"
         >
-          <Text color="red.400" fontSize="sm">{saveError}</Text>
+          <Text className="text-sm text-deficit-coral">{saveError}</Text>
         </Pressable>
       )}
 
-      <Box flex={1}>{body()}</Box>
+      <View style={{ flex: 1 }}>{body()}</View>
 
-      <Box w="full" bg="gray.800" px={5} pt={5} style={{ paddingBottom: 20 + insets.bottom }} borderTopRadius="2xl">
+      <Box className="w-full rounded-t-2xl bg-cart-shell px-5 pt-5" style={{ paddingBottom: 20 + insets.bottom }}>
         <Balance totalCents={totalCents} listId={listId} />
       </Box>
 

@@ -1,7 +1,9 @@
 import React from 'react';
-import { StyleSheet, TextInput } from 'react-native';
-import { Box, HStack, Icon, Text, VStack } from 'native-base';
+import { StyleSheet, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { HStack } from './ui/hstack';
+import { VStack } from './ui/vstack';
+import { Text } from './ui/text';
 import useSaldo from '../hooks/useSaldo';
 import { colors } from '../theme';
 import { formatBRL } from '../utils/money';
@@ -18,19 +20,13 @@ export default function Balance({ totalCents, listId }: BalanceProps) {
   const hasSaldo = saldoCents > 0;
 
   return (
-    <HStack
-      justifyContent="space-between"
-      alignItems="center"
-      w="full"
-      px={4}
-      py={3}
-      bg="gray.700"
-      borderRadius="lg"
-    >
-      <HStack space={3} alignItems="center" flexShrink={1}>
-        <Icon as={MaterialCommunityIcons} name="wallet" size="md" color="green.300" accessibilityElementsHidden />
-        <VStack flexShrink={1}>
-          <Text color="gray.400" fontSize="xs" fontWeight="bold" importantForAccessibility="no">
+    <HStack className="w-full items-center justify-between rounded-lg bg-aisle-gray px-4 py-3">
+      <HStack className="shrink items-center gap-3">
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <MaterialCommunityIcons name="wallet" size={24} color={colors.balanceMint} />
+        </View>
+        <VStack className="shrink">
+          <Text className="text-xs font-bold text-muted-label" importantForAccessibility="no">
             MEU SALDO
           </Text>
           <TextInput
@@ -44,34 +40,30 @@ export default function Balance({ totalCents, listId }: BalanceProps) {
           />
           {hasSaldo && (
             <Text
-              color={diff < 0 ? 'red.400' : 'green.400'}
-              fontSize="xs"
-              mt={1}
+              className={`mt-1 text-xs ${diff < 0 ? 'text-deficit-coral' : 'text-surplus-green'}`}
               accessibilityLiveRegion="polite"
             >
               {diff < 0 ? `Falta ${formatBRL(-diff)}` : `Sobra ${formatBRL(diff)}`}
             </Text>
           )}
           {error && (
-            <Text color="red.400" fontSize="xs" mt={1} accessibilityLiveRegion="polite">
+            <Text className="mt-1 text-xs text-deficit-coral" accessibilityLiveRegion="polite">
               {error}
             </Text>
           )}
         </VStack>
       </HStack>
 
-      <Box
-        alignItems="flex-end"
+      <VStack
+        className="items-end"
         accessible
         accessibilityLabel={`Total dos itens marcados: ${formatBRL(totalCents)}`}
       >
-        <Text color="gray.400" fontSize="xs" fontWeight="bold">
-          TOTAL
-        </Text>
-        <Text color="green.300" fontSize="lg" fontWeight="bold" style={styles.figure}>
+        <Text className="text-xs font-bold text-muted-label">TOTAL</Text>
+        <Text className="text-lg font-bold text-balance-mint" style={styles.figure}>
           {formatBRL(totalCents)}
         </Text>
-      </Box>
+      </VStack>
     </HStack>
   );
 }

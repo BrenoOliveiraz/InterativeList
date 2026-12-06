@@ -1,8 +1,11 @@
 import React, { useContext, useState } from 'react';
 import { Alert } from 'react-native';
-import { Button, Text, VStack } from 'native-base';
+
+import { VStack } from '../components/ui/vstack';
+import { Text } from '../components/ui/text';
 import Screen from '../components/Screen';
 import UserAvatar from '../components/Avatar';
+import AppButton from '../components/AppButton';
 import AuthContext from '../contexts/AuthContext';
 import { auth } from '../services/FirebaseConfig';
 import { HandleUser, requestPasswordReset } from '../services/Api';
@@ -39,41 +42,20 @@ const ProfileScreen = () => {
 
   return (
     <Screen inTabs>
-      <VStack flex={1} alignItems="center" justifyContent="center" space={1}>
+      <VStack className="flex-1 items-center justify-center gap-1">
         <UserAvatar name={userData?.nome} />
-        <Text fontSize="xl" color="white" bold mt={4} accessibilityRole="header">
+        <Text accessibilityRole="header" className="mt-4 text-xl font-bold text-paper-white">
           {userData?.nome ?? ' '}
         </Text>
-        <Text fontSize="md" color="gray.400" mb={8}>
-          {email}
-        </Text>
+        <Text className="mb-8 text-base text-muted-label">{email}</Text>
 
-        <VStack space={3} width="100%" maxW="320px">
-          <Button
-            variant="outline"
-            borderColor="gray.600"
-            h={12}
-            borderRadius="xl"
-            onPress={handleChangePassword}
-            isLoading={sendingReset}
-            isLoadingText="Enviando…"
-            _pressed={{ bg: 'gray.800' }}
-            _text={{ color: 'white', fontSize: 'md' }}
-            _spinner={{ color: 'white' }}
-          >
+        <VStack className="w-full max-w-[320px] gap-3">
+          <AppButton variant="outline" onPress={handleChangePassword} loading={sendingReset} loadingText="Enviando…">
             Alterar senha
-          </Button>
-          <Button
-            variant="outline"
-            borderColor="red.400"
-            h={12}
-            borderRadius="xl"
-            onPress={handleLogout}
-            _pressed={{ bg: 'gray.800' }}
-            _text={{ color: 'red.400', fontSize: 'md' }}
-          >
+          </AppButton>
+          <AppButton variant="danger" onPress={handleLogout}>
             Sair da conta
-          </Button>
+          </AppButton>
         </VStack>
       </VStack>
     </Screen>

@@ -132,7 +132,7 @@ O InterativeList é um painel de bolso escuro e calmo que acompanha a compra no 
 
 A densidade é média, com alvos de toque confortáveis e listas que se leem de relance. A profundidade vem de camadas tonais de cinza neutro (fundo → cartão → linha), não de sombras. Os componentes são práticos e discretos: funcionam sem chamar atenção, e o conteúdo (itens, preços, saldo) é o protagonista.
 
-Os valores vêm da paleta padrão do native-base; os usados fora das props do native-base (StyleSheet, navegação) estão centralizados em `src/theme.ts`. O app usa o mesmo visual escuro em Android, iOS e web. O PRODUCT.md registra como meta adaptar a interface às convenções nativas de cada sistema.
+A interface é feita com gluestack-ui v5 e NativeWind (Tailwind). As cores vivem em `src/tokens.js`, que alimenta tanto as classes Tailwind (`bg-cart-shell`, `text-aisle-cyan`…) quanto `src/theme.ts` (estilos fora do Tailwind, navegação e ícones); os papéis semânticos do gluestack (`primary`, `card`, `muted`, `destructive`…) estão mapeados para esta paleta em `src/components/ui/gluestack-ui-provider/config.ts`. O app usa o mesmo visual escuro em Android, iOS e web. O PRODUCT.md registra como meta adaptar a interface às convenções nativas de cada sistema.
 
 **Key Characteristics:**
 - Tema escuro único, declarado como `userInterfaceStyle: dark` no app.json e aplicado também ao tema da navegação.
@@ -196,7 +196,7 @@ Uma base neutra quase preta com dois acentos frios e luminosos, cada um com um p
 
 ## Layout
 
-Coluna única de largura total, com margem lateral de 20px, que é a escala 5 do native-base. A unidade de espaçamento é 4px. O respiro entre cartões de lista é de 12px e entre linhas de item é de 8px; o padding interno dos cartões é de 16px.
+Coluna única de largura total, com margem lateral de 20px (`px-5`). A unidade de espaçamento é 4px, a escala do Tailwind. O respiro entre cartões de lista é de 12px e entre linhas de item é de 8px; o padding interno dos cartões é de 16px.
 
 Toda tela usa o componente `Screen`, que aplica as margens de safe area (notch, Dynamic Island, barra de status, indicador de início), sobe o conteúdo quando o teclado abre no iOS e limita o conteúdo a 640px de largura em tablets. Os cabeçalhos usam `ScreenHeader`: voltar só em telas empilhadas, nunca na raiz de uma aba.
 
@@ -261,12 +261,12 @@ A barra de progresso fina (xs) fica dentro do cartão de lista, sobre trilho Cin
 - **Do** manter os valores em R$ em bold e com algarismos tabulares, com legenda de 12px em caixa alta e Rótulo Apagado.
 - **Do** prender a ação principal das telas de lista no rodapé, com altura de 48px e texto Tinta Noturna sobre ciano.
 - **Do** usar raio de 16px em cartões e painéis, 12px em campos e 8px em linhas de item.
-- **Do** começar toda tela nova com `Screen` e `ScreenHeader`, e pegar cores de `src/theme.ts` quando o native-base não estiver disponível.
+- **Do** começar toda tela nova com `Screen` e `ScreenHeader`, usar `AppButton`, `IconAction` e `TextField` para botões e campos, e pegar cores de `src/theme.ts` só onde não houver `className`.
 
 ### Don't:
 - **Don't** introduzir azul, `emerald` ou qualquer cor fora da paleta.
 - **Don't** usar superfícies claras dentro do tema escuro.
 - **Don't** usar texto branco sobre ciano ou verde, nem verde em botões de ação.
-- **Don't** escrever hex soltos nas telas: use as props do native-base ou `src/theme.ts`.
+- **Don't** escrever hex soltos nas telas nem usar a paleta padrão do Tailwind (`bg-neutral-800`, `text-cyan-400`): use os tokens (`bg-cart-shell`, `text-aisle-cyan`) ou `src/theme.ts`.
 - **Don't** depender de sombra para separar superfícies no tema escuro.
 - **Don't** usar opacidade para indicar estado (marcado, desabilitado) em texto que precisa ser lido.

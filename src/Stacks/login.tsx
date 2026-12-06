@@ -1,9 +1,12 @@
 import React, { useContext, useState } from 'react';
-import { Alert } from 'react-native';
-import { Box, Button, HStack, Pressable, ScrollView, Text } from 'native-base';
+import { Alert, ScrollView } from 'react-native';
+
+import { HStack } from '../components/ui/hstack';
+import { Text } from '../components/ui/text';
+import { Pressable } from '../components/ui/pressable';
 import Screen from '../components/Screen';
-import Title from '../components/Title';
 import TextField from '../components/TextField';
+import AppButton from '../components/AppButton';
 import AuthContext from '../contexts/AuthContext';
 import { requestPasswordReset } from '../services/Api';
 import { authErrorMessage, isValidEmail } from '../utils/errors';
@@ -53,84 +56,70 @@ export default function Login({ navigation }: RootStackScreenProps<'Login'>) {
 
   return (
     <Screen>
-      <ScrollView flex={1} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }} keyboardShouldPersistTaps="handled">
-        <Title color="white" accessibilityRole="header">Faça login em sua conta.</Title>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Text accessibilityRole="header" className="mb-6 text-center text-3xl font-medium text-paper-white">
+          Faça login em sua conta.
+        </Text>
 
-        <Box mt={6}>
-          <TextField
-            labelText="E-mail"
-            placeHolderText="seu@email.com"
-            value={email}
-            onChangeText={(val) => {
-              setEmail(val);
-              setError(null);
-            }}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoComplete="email"
-            textContentType="emailAddress"
-            returnKeyType="next"
-          />
-          <TextField
-            labelText="Senha"
-            placeHolderText="Sua senha"
-            secureTextEntry
-            value={password}
-            onChangeText={(val) => {
-              setPassword(val);
-              setError(null);
-            }}
-            autoComplete="password"
-            textContentType="password"
-            returnKeyType="go"
-            onSubmitEditing={handleLogin}
-          />
-        </Box>
+        <TextField
+          labelText="E-mail"
+          placeHolderText="seu@email.com"
+          value={email}
+          onChangeText={(val) => {
+            setEmail(val);
+            setError(null);
+          }}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoComplete="email"
+          textContentType="emailAddress"
+          returnKeyType="next"
+        />
+        <TextField
+          labelText="Senha"
+          placeHolderText="Sua senha"
+          secureTextEntry
+          value={password}
+          onChangeText={(val) => {
+            setPassword(val);
+            setError(null);
+          }}
+          autoComplete="password"
+          textContentType="password"
+          returnKeyType="go"
+          onSubmitEditing={handleLogin}
+        />
 
         {error && (
-          <Text color="red.400" fontSize="sm" mb={2} accessibilityLiveRegion="polite" accessibilityRole="alert">
+          <Text className="mb-2 text-sm text-deficit-coral" accessibilityLiveRegion="polite" accessibilityRole="alert">
             {error}
           </Text>
         )}
 
-        <Button
-          onPress={handleLogin}
-          isLoading={loading}
-          isLoadingText="Entrando…"
-          w="100%"
-          h={12}
-          mt={4}
-          bg="cyan.400"
-          _pressed={{ bg: 'cyan.500' }}
-          _text={{ color: 'gray.900', fontWeight: 'bold', fontSize: 'md' }}
-          _loading={{ bg: 'cyan.400', _text: { color: 'gray.900' } }}
-          _spinner={{ color: 'gray.900' }}
-          borderRadius="xl"
-        >
+        <AppButton onPress={handleLogin} loading={loading} loadingText="Entrando…" className="mt-4 w-full">
           Entrar
-        </Button>
+        </AppButton>
 
         <Pressable
           onPress={handleForgotPassword}
-          alignSelf="center"
-          minH={12}
-          px={3}
-          justifyContent="center"
           accessibilityRole="button"
+          className="min-h-12 justify-center self-center px-3"
         >
-          <Text color="cyan.400">Esqueceu sua senha?</Text>
+          <Text className="text-aisle-cyan">Esqueceu sua senha?</Text>
         </Pressable>
 
-        <HStack justifyContent="center" alignItems="center" mt={4} flexWrap="wrap">
-          <Text color="gray.300">Ainda não tem cadastro?</Text>
+        <HStack className="mt-4 flex-wrap items-center justify-center">
+          <Text className="text-soft-text">Ainda não tem cadastro?</Text>
           <Pressable
             onPress={() => navigation.navigate('FormRegister')}
-            minH={12}
-            px={2}
-            justifyContent="center"
             accessibilityRole="button"
+            className="min-h-12 justify-center px-2"
           >
-            <Text color="cyan.400" fontWeight="medium">Crie sua conta</Text>
+            <Text className="font-medium text-aisle-cyan">Crie sua conta</Text>
           </Pressable>
         </HStack>
       </ScrollView>

@@ -1,5 +1,7 @@
 import React, { useEffect } from 'react';
-import { Center, Spinner } from 'native-base';
+import { Center } from '../components/ui/center';
+import { Spinner } from '../components/ui/spinner';
+import { colors } from '../theme';
 import type { RootStackScreenProps } from '../types';
 
 // Esta tela só é exibida quando não há usuário logado (ver Routes.tsx).
@@ -10,8 +12,8 @@ const InitialScreen = ({ navigation }: RootStackScreenProps<'InitialScreen'>) =>
   }, [navigation]);
 
   return (
-    <Center flex={1} bg="gray.900">
-      <Spinner color="cyan.400" accessibilityLabel="Carregando" />
+    <Center className="flex-1 bg-night-ink">
+      <Spinner color={colors.aisleCyan} accessibilityLabel="Carregando" />
     </Center>
   );
 };

@@ -1,6 +1,7 @@
 import React, { type ReactNode } from 'react';
-import { HStack, Icon, IconButton, Text, type ITextProps } from 'native-base';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { HStack } from './ui/hstack';
+import { Text } from './ui/text';
+import IconAction from './IconAction';
 
 interface ScreenHeaderProps {
   title: string;
@@ -8,31 +9,18 @@ interface ScreenHeaderProps {
   onBack?: () => void;
   /** Ação à direita (ex.: adicionar). */
   right?: ReactNode;
-  titleColor?: ITextProps['color'];
+  /** Classe de cor do título. */
+  titleClassName?: string;
 }
 
-export default function ScreenHeader({ title, onBack, right, titleColor = 'white' }: ScreenHeaderProps) {
+export default function ScreenHeader({ title, onBack, right, titleClassName = 'text-paper-white' }: ScreenHeaderProps) {
   return (
-    <HStack alignItems="center" minH={12} mb={4} space={1}>
-      {onBack && (
-        <IconButton
-          onPress={onBack}
-          accessibilityLabel="Voltar"
-          variant="ghost"
-          borderRadius="full"
-          p={3}
-          ml={-3}
-          _pressed={{ bg: 'gray.800' }}
-          icon={<Icon as={MaterialCommunityIcons} name="arrow-left" size="lg" color="white" />}
-        />
-      )}
+    <HStack className="mb-4 min-h-12 items-center gap-1">
+      {onBack && <IconAction icon="arrow-left" label="Voltar" onPress={onBack} className="-ml-3" />}
       <Text
-        flex={1}
         numberOfLines={1}
         accessibilityRole="header"
-        color={titleColor}
-        fontSize={onBack ? '2xl' : '3xl'}
-        fontWeight={onBack ? 'bold' : 'medium'}
+        className={`flex-1 ${onBack ? 'text-2xl font-bold' : 'text-3xl font-medium'} ${titleClassName}`}
       >
         {title}
       </Text>

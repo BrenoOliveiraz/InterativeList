@@ -1,6 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
-import { Button, FormControl, HStack, Input, Modal, Text } from 'native-base';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import {
+  Modal,
+  ModalBackdrop,
+  ModalBody,
+  ModalCloseButton,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+} from './ui/modal';
+import { HStack } from './ui/hstack';
+import { Text } from './ui/text';
+import TextField from './TextField';
+import AppButton from './AppButton';
+import { colors } from '../theme';
 
 interface Item {
   id: string;
@@ -40,66 +54,53 @@ export default function AddItemModal({ isOpen, onClose, onSave, onRemove, initia
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="lg" animationPreset="slide" avoidKeyboard>
-      <Modal.Content bg="gray.800" borderRadius="2xl">
-        <Modal.CloseButton accessibilityLabel="Fechar" _icon={{ color: 'gray.300' }} />
-        <Modal.Header bg="gray.800" borderBottomWidth={0} _text={{ color: 'cyan.400', fontWeight: 'bold' }}>
-          {isEditing ? 'Editar item' : 'Novo item'}
-        </Modal.Header>
+    <Modal isOpen={isOpen} onClose={onClose} size="lg" avoidKeyboard>
+      <ModalBackdrop />
+      <ModalContent className="rounded-2xl border-0 bg-cart-shell p-5">
+        <ModalHeader>
+          <Text className="text-lg font-bold text-aisle-cyan" accessibilityRole="header">
+            {isEditing ? 'Editar item' : 'Novo item'}
+          </Text>
+          <ModalCloseButton
+            accessibilityLabel="Fechar"
+            className="-mr-3 h-12 w-12 items-center justify-center rounded-full data-[active=true]:bg-aisle-gray"
+          >
+            <MaterialCommunityIcons name="close" size={22} color={colors.softText} />
+          </ModalCloseButton>
+        </ModalHeader>
 
-        <Modal.Body>
-          <FormControl>
-            <FormControl.Label _text={{ color: 'gray.300' }}>
-              {isEditing ? 'Nome do item' : 'O que você quer adicionar?'}
-            </FormControl.Label>
-            <Input
-              color="white"
-              fontSize="md"
-              h={12}
-              bg="gray.700"
-              borderColor="gray.600"
-              borderRadius="xl"
-              placeholder="Ex.: arroz, feijão…"
-              placeholderTextColor="gray.400"
-              _focus={{ borderColor: 'cyan.400', bg: 'gray.700' }}
-              value={itemName}
-              onChangeText={setItemName}
-              autoFocus
-              returnKeyType="done"
-              onSubmitEditing={handleSave}
-              maxLength={80}
-            />
-          </FormControl>
-        </Modal.Body>
+        <ModalBody className="mb-2">
+          <TextField
+            surface="card"
+            labelText={isEditing ? 'Nome do item' : 'O que você quer adicionar?'}
+            placeHolderText="Ex.: arroz, feijão…"
+            value={itemName}
+            onChangeText={setItemName}
+            autoFocus
+            returnKeyType="done"
+            onSubmitEditing={handleSave}
+            maxLength={80}
+          />
+        </ModalBody>
 
-        <Modal.Footer bg="gray.800" borderTopWidth={0}>
-          <HStack w="full" justifyContent="space-between" alignItems="center">
-            {isEditing && onRemove ? (
-              <Button variant="ghost" h={12} onPress={handleRemove} _pressed={{ bg: 'gray.700' }}>
-                <Text color="red.400" fontWeight="medium">Remover</Text>
-              </Button>
-            ) : (
-              <HStack />
-            )}
-            <Button.Group space={2}>
-              <Button variant="ghost" h={12} onPress={onClose} _pressed={{ bg: 'gray.700' }}>
-                <Text color="gray.300">Cancelar</Text>
-              </Button>
-              <Button
-                h={12}
-                bg="cyan.400"
-                _pressed={{ bg: 'cyan.500' }}
-                isDisabled={!canSave}
-                onPress={handleSave}
-              >
-                <Text color="gray.900" fontWeight="bold">
-                  {isEditing ? 'Salvar' : 'Adicionar'}
-                </Text>
-              </Button>
-            </Button.Group>
+        <ModalFooter className="justify-between">
+          {isEditing && onRemove ? (
+            <AppButton variant="danger-ghost" onPress={handleRemove} className="px-3">
+              Remover
+            </AppButton>
+          ) : (
+            <Text />
+          )}
+          <HStack className="gap-2">
+            <AppButton variant="ghost" onPress={onClose} className="px-3">
+              Cancelar
+            </AppButton>
+            <AppButton onPress={handleSave} disabled={!canSave}>
+              {isEditing ? 'Salvar' : 'Adicionar'}
+            </AppButton>
           </HStack>
-        </Modal.Footer>
-      </Modal.Content>
+        </ModalFooter>
+      </ModalContent>
     </Modal>
   );
 }

@@ -1,10 +1,19 @@
 import React, { useState } from 'react';
-import { Box, Button, HStack, Icon, Input, Text, VStack, useToast } from 'native-base';
+import { View } from 'react-native';
 import { doc, updateDoc, arrayUnion } from 'firebase/firestore';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+
+import { Box } from '../components/ui/box';
+import { HStack } from '../components/ui/hstack';
+import { VStack } from '../components/ui/vstack';
+import { Text } from '../components/ui/text';
+import { Toast, ToastDescription, useToast } from '../components/ui/toast';
 import { auth, db } from '../services/FirebaseConfig';
 import Screen from '../components/Screen';
 import ScreenHeader from '../components/ScreenHeader';
+import TextField from '../components/TextField';
+import AppButton from '../components/AppButton';
+import { colors } from '../theme';
 import { dataErrorMessage, isValidEmail } from '../utils/errors';
 import type { RootStackScreenProps } from '../types';
 
@@ -39,11 +48,13 @@ export default function ShareListScreen({ route, navigation }: RootStackScreenPr
       await updateDoc(doc(db, 'lists', listId), { sharedWith: arrayUnion(email) });
       toast.show({
         placement: 'top',
-        render: () => (
-          <HStack bg="gray.700" px={4} py={3} borderRadius="xl" space={2} alignItems="center" accessibilityLiveRegion="polite">
-            <Icon as={MaterialCommunityIcons} name="check-circle" color="green.400" size="sm" />
-            <Text color="white">Lista compartilhada com {email}</Text>
-          </HStack>
+        render: ({ id }) => (
+          <Toast nativeID={`toast-${id}`} className="rounded-xl border-0 bg-aisle-gray px-4 py-3">
+            <HStack className="items-center gap-2">
+              <MaterialCommunityIcons name="check-circle" size={20} color={colors.surplusGreen} />
+              <ToastDescription className="text-paper-white">Lista compartilhada com {email}</ToastDescription>
+            </HStack>
+          </Toast>
         ),
       });
       navigation.goBack();
@@ -58,65 +69,42 @@ export default function ShareListScreen({ route, navigation }: RootStackScreenPr
     <Screen>
       <ScreenHeader title="Compartilhar" onBack={() => navigation.goBack()} />
 
-      <Box bg="gray.800" p={6} borderRadius="2xl">
-        <VStack space={4}>
-          <Icon as={MaterialCommunityIcons} name="account-plus" size="xl" color="cyan.400" alignSelf="center" accessibilityElementsHidden />
+      <Box className="rounded-2xl bg-cart-shell p-6">
+        <VStack className="gap-4">
+          <View style={{ alignSelf: 'center' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <MaterialCommunityIcons name="account-plus" size={36} color={colors.aisleCyan} />
+          </View>
 
-          <Text color="gray.300" textAlign="center" fontSize="md" nativeID="share-instructions">
+          <Text className="text-center text-base text-soft-text">
             Digite o e-mail da pessoa que terá acesso a esta lista.
           </Text>
 
-          <Input
-            placeholder="exemplo@email.com"
-            placeholderTextColor="gray.400"
+          <TextField
+            surface="card"
+            labelText="E-mail de quem vai ter acesso"
+            placeHolderText="exemplo@email.com"
             value={emailToShare}
             onChangeText={(text) => {
               setEmailToShare(text);
               setError('');
             }}
-            bg="gray.700"
-            color="white"
-            h={12}
-            px={4}
-            fontSize="md"
-            borderRadius="xl"
-            borderWidth={1}
-            borderColor={error ? 'red.500' : 'transparent'}
-            _focus={{ borderColor: 'cyan.400', bg: 'gray.700' }}
+            errorText={error || null}
             keyboardType="email-address"
             autoCapitalize="none"
             autoComplete="email"
             textContentType="emailAddress"
             returnKeyType="send"
             onSubmitEditing={handleShare}
-            accessibilityLabel="E-mail de quem vai ter acesso"
+            className="mb-0"
           />
 
-          {error ? (
-            <Text color="red.400" fontSize="sm" textAlign="center" accessibilityLiveRegion="polite" accessibilityRole="alert">
-              {error}
-            </Text>
-          ) : null}
-
-          <Button
-            mt={2}
-            onPress={handleShare}
-            isLoading={loading}
-            isLoadingText="Compartilhando…"
-            bg="cyan.400"
-            _pressed={{ bg: 'cyan.500' }}
-            _loading={{ bg: 'cyan.400', _text: { color: 'gray.900' } }}
-            _spinner={{ color: 'gray.900' }}
-            borderRadius="xl"
-            h={12}
-            _text={{ color: 'gray.900', fontWeight: 'bold', fontSize: 'md' }}
-          >
+          <AppButton onPress={handleShare} loading={loading} loadingText="Compartilhando…">
             Compartilhar
-          </Button>
+          </AppButton>
         </VStack>
       </Box>
 
-      <Text color="gray.400" fontSize="sm" textAlign="center" mt={6} px={6}>
+      <Text className="mt-6 px-6 text-center text-sm text-muted-label">
         A pessoa convidada poderá ver, adicionar e marcar itens como comprados.
       </Text>
     </Screen>

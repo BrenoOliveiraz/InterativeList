@@ -1,5 +1,9 @@
 import React, { type ReactNode } from 'react';
-import { HStack, Pressable, Progress, Text, VStack } from 'native-base';
+import { HStack } from './ui/hstack';
+import { VStack } from './ui/vstack';
+import { Text } from './ui/text';
+import { Pressable } from './ui/pressable';
+import { Progress, ProgressFilledTrack } from './ui/progress';
 import type { ShoppingList } from '../types';
 
 interface ListCardProps {
@@ -21,53 +25,39 @@ export default function ListCard({ list, onPress, onLongPress, isActive = false,
 
   return (
     <HStack
-      bg={isActive ? 'gray.700' : 'gray.800'}
-      borderRadius="2xl"
-      borderWidth={isActive ? 2 : 0}
-      borderColor="cyan.400"
-      mb={3}
-      alignItems="flex-start"
+      className={`mb-3 items-start rounded-2xl ${
+        isActive ? 'border-2 border-aisle-cyan bg-aisle-gray' : 'bg-cart-shell'
+      }`}
     >
       <Pressable
-        flex={1}
-        p={4}
-        pr={action ? 0 : 4}
         onPress={onPress}
         onLongPress={onLongPress}
         delayLongPress={200}
         disabled={isActive}
-        borderRadius="2xl"
-        _pressed={{ bg: 'gray.700' }}
         accessibilityRole="button"
         accessibilityLabel={`${list.name}, ${summary}`}
         accessibilityHint={onLongPress ? 'Toque e segure para mudar a ordem' : undefined}
+        className={`flex-1 rounded-2xl p-4 ${action ? 'pr-0' : ''} data-[active=true]:bg-aisle-gray`}
       >
-        <VStack space={3}>
-          <Text fontSize="lg" color="white" fontWeight="medium" numberOfLines={2}>
+        <VStack className="gap-3">
+          <Text numberOfLines={2} className="text-lg font-medium text-paper-white">
             {list.name}
           </Text>
 
           {total > 0 ? (
-            <VStack space={1}>
-              <Progress
-                value={progress}
-                colorScheme={done ? 'green' : 'cyan'}
-                bg="gray.700"
-                size="xs"
-                borderRadius="full"
-                accessibilityElementsHidden
-              />
-              <HStack justifyContent="space-between" alignItems="center">
-                <Text fontSize="xs" color="gray.400">
-                  {done ? 'Tudo comprado' : `${progress}% concluído`}
-                </Text>
-                <Text fontSize="xs" color="gray.400">
+            <VStack className="gap-1">
+              <Progress value={progress} className="h-1 bg-aisle-gray" accessibilityElementsHidden>
+                <ProgressFilledTrack className={done ? 'bg-receipt-green' : 'bg-aisle-cyan'} />
+              </Progress>
+              <HStack className="items-center justify-between">
+                <Text className="text-xs text-muted-label">{done ? 'Tudo comprado' : `${progress}% concluído`}</Text>
+                <Text className="text-xs text-muted-label">
                   {checked}/{total} itens
                 </Text>
               </HStack>
             </VStack>
           ) : (
-            <Text fontSize="xs" color="gray.400">Nenhum item ainda</Text>
+            <Text className="text-xs text-muted-label">Nenhum item ainda</Text>
           )}
         </VStack>
       </Pressable>
