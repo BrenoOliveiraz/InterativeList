@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T00:00:00Z",
+  "title": "Design System: InterativeList",
+  "extensions": {
+    "colorMeta": {
+      "night-ink": { "role": "neutral", "displayName": "Tinta Noturna", "canonical": "#171717", "tonalRamp": ["#171717", "#262626", "#404040", "#525252", "#737373", "#a3a3a3", "#d4d4d4", "#f5f5f5"] },
+      "cart-shell": { "role": "neutral", "displayName": "Casco do Carrinho", "canonical": "#262626", "tonalRamp": ["#171717", "#262626", "#404040", "#525252", "#737373", "#a3a3a3", "#d4d4d4", "#f5f5f5"] },
+      "aisle-gray": { "role": "neutral", "displayName": "Cinza de Corredor", "canonical": "#404040", "tonalRamp": ["#171717", "#262626", "#404040", "#525252", "#737373", "#a3a3a3", "#d4d4d4", "#f5f5f5"] },
+      "lifted-gray": { "role": "neutral", "displayName": "Cinza Erguido", "canonical": "#525252", "tonalRamp": ["#171717", "#262626", "#404040", "#525252", "#737373", "#a3a3a3", "#d4d4d4", "#f5f5f5"] },
+      "muted-label": { "role": "neutral", "displayName": "Rótulo Apagado", "canonical": "#a3a3a3", "tonalRamp": ["#171717", "#262626", "#404040", "#525252", "#737373", "#a3a3a3", "#d4d4d4", "#f5f5f5"] },
+      "soft-text": { "role": "neutral", "displayName": "Texto Suave", "canonical": "#d4d4d4", "tonalRamp": ["#171717", "#262626", "#404040", "#525252", "#737373", "#a3a3a3", "#d4d4d4", "#f5f5f5"] },
+      "paper-white": { "role": "neutral", "displayName": "Branco Papel", "canonical": "#ffffff" },
+      "receipt-green": { "role": "primary", "displayName": "Verde Comprovante", "canonical": "#22c55e", "tonalRamp": ["#14532d", "#166534", "#15803d", "#16a34a", "#22c55e", "#4ade80", "#86efac", "#dcfce7"] },
+      "receipt-green-deep": { "role": "primary", "displayName": "Verde Comprovante Profundo", "canonical": "#16a34a" },
+      "surplus-green": { "role": "primary", "displayName": "Verde Sobra", "canonical": "#4ade80" },
+      "balance-mint": { "role": "primary", "displayName": "Menta do Saldo", "canonical": "#86efac" },
+      "aisle-cyan": { "role": "secondary", "displayName": "Ciano de Corredor", "canonical": "#22d3ee", "tonalRamp": ["#164e63", "#155e75", "#0e7490", "#0891b2", "#06b6d4", "#22d3ee", "#67e8f9", "#cffafe"] },
+      "aisle-cyan-strong": { "role": "secondary", "displayName": "Ciano Forte", "canonical": "#06b6d4" },
+      "aisle-cyan-deep": { "role": "secondary", "displayName": "Ciano Profundo", "canonical": "#0891b2" },
+      "deficit-coral": { "role": "tertiary", "displayName": "Coral de Falta", "canonical": "#f87171", "tonalRamp": ["#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#ef4444", "#f87171", "#fca5a5", "#fee2e2"] },
+      "danger-red": { "role": "tertiary", "displayName": "Vermelho de Perigo", "canonical": "#ef4444" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Títulos de tela: Minhas Listas, nome da lista aberta, login." },
+      "headline": { "displayName": "Headline", "purpose": "Cabeçalhos de telas secundárias, como Compartilhar." },
+      "title": { "displayName": "Title", "purpose": "Nome da lista no cartão." },
+      "body": { "displayName": "Body", "purpose": "Nomes de item, campos, rótulos de botão." },
+      "figure": { "displayName": "Figure", "purpose": "Valores em R$ de destaque: saldo e total." },
+      "label": { "displayName": "Label", "purpose": "Legendas em caixa alta (MEU SALDO, TOTAL) e metadados de progresso." }
+    },
+    "shadows": [
+      { "name": "native-base-2", "value": "elevation 2 / 0 1px 2px rgba(0,0,0,0.18)", "purpose": "Aplicada em linhas e barra de saldo; praticamente invisível sobre o fundo escuro." },
+      { "name": "native-base-9", "value": "elevation 9 / 0 -4px 12px rgba(0,0,0,0.3)", "purpose": "Painel inferior do saldo; reforça levemente a separação do rodapé." }
+    ],
+    "motion": [
+      { "name": "modal-slide", "value": "native-base animationPreset slide", "purpose": "Entrada do modal de novo item / edição." },
+      { "name": "drag-activate", "value": "long-press 150ms, activationDistance 20", "purpose": "Início do arrasto de itens na lista." }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal presa no rodapé (Nova Lista).",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg>Nova Lista</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px; background: #22c55e; color: #fff; font-size: 16px; font-weight: 500; border: none; border-radius: 16px; } .ds-btn-primary:active { background: #16a34a; } .ds-btn-primary:focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }"
+    },
+    {
+      "name": "Action Button",
+      "kind": "button",
+      "refersTo": "button-action",
+      "description": "Ação de formulário dentro de um fluxo (Compartilhar agora).",
+      "html": "<button class=\"ds-btn-action\">COMPARTILHAR AGORA</button>",
+      "css": ".ds-btn-action { width: 100%; height: 48px; background: #06b6d4; color: #fff; font-size: 16px; font-weight: 700; border: none; border-radius: 12px; } .ds-btn-action:active { background: #0891b2; } .ds-btn-action:focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Campo de texto sobre cartão escuro; foco em ciano, erro em vermelho.",
+      "html": "<input class=\"ds-input\" placeholder=\"exemplo@email.com\" />",
+      "css": ".ds-input { width: 100%; padding: 12px 16px; background: #404040; color: #fff; font-size: 16px; border: 1px solid transparent; border-radius: 12px; } .ds-input::placeholder { color: #a3a3a3; } .ds-input:focus-visible { outline: none; border-color: #22d3ee; }"
+    },
+    {
+      "name": "List Card",
+      "kind": "card",
+      "refersTo": "list-card",
+      "description": "Cartão de lista com nome, menu e progresso de conclusão.",
+      "html": "<div class=\"ds-list-card\"><div class=\"ds-list-card-head\"><span>Mercado da semana</span><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"#d4d4d4\"><circle cx=\"12\" cy=\"5\" r=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><circle cx=\"12\" cy=\"19\" r=\"2\"/></svg></div><div class=\"ds-progress\"><div class=\"ds-progress-fill\"></div></div><div class=\"ds-list-card-meta\"><span>60% concluído</span><span>6/10 itens</span></div></div>",
+      "css": ".ds-list-card { background: #262626; border-radius: 16px; padding: 16px; color: #fff; display: flex; flex-direction: column; gap: 12px; } .ds-list-card-head { display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 500; } .ds-progress { height: 4px; background: #404040; border-radius: 9999px; overflow: hidden; } .ds-progress-fill { width: 60%; height: 100%; background: #22d3ee; } .ds-list-card-meta { display: flex; justify-content: space-between; font-size: 12px; color: #a3a3a3; margin-top: -8px; }"
+    },
+    {
+      "name": "Item Row",
+      "kind": "custom",
+      "refersTo": "item-row",
+      "description": "Linha de item com checkbox, nome e preço; fica verde e riscada quando comprada.",
+      "html": "<div class=\"ds-item\"><span class=\"ds-check\"></span><span class=\"ds-item-name\">Arroz</span><span class=\"ds-item-price\">R$ <span class=\"ds-price\">25</span></span></div><div class=\"ds-item ds-item-checked\"><span class=\"ds-check ds-check-on\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"#fff\"><path d=\"M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z\"/></svg></span><span class=\"ds-item-name\">Feijão</span><span class=\"ds-item-price\">R$ <span class=\"ds-price\">9</span></span></div>",
+      "css": ".ds-item { display: flex; align-items: center; gap: 12px; padding: 16px; margin-bottom: 8px; background: #404040; border-radius: 8px; color: #fff; font-size: 16px; } .ds-item-checked { background: #22c55e; opacity: 0.6; } .ds-item-checked .ds-item-name { text-decoration: line-through; } .ds-item-name { flex: 1; } .ds-check { width: 20px; height: 20px; border-radius: 4px; background: #ccc; display: inline-flex; align-items: center; justify-content: center; } .ds-check-on { background: #3ebd93; } .ds-item-price { font-size: 12px; display: inline-flex; align-items: center; gap: 4px; } .ds-price { width: 40px; height: 40px; border-radius: 20px; background: #f5f5f5; border: 1px solid #d1d1d1; color: #171717; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; }"
+    },
+    {
+      "name": "Balance Bar",
+      "kind": "custom",
+      "refersTo": "balance-bar",
+      "description": "Painel fixo de saldo vs. total, com Falta/Sobra.",
+      "html": "<div class=\"ds-balance-sheet\"><div class=\"ds-balance\"><div class=\"ds-balance-left\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"#86efac\"><path d=\"M21 18v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1h-9a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h9zm-9-2h10V8H12v8zm4-2.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z\"/></svg><div><div class=\"ds-cap\">MEU SALDO</div><div class=\"ds-saldo\">R$ 200,00</div><div class=\"ds-sobra\">Sobra: R$ 34,50</div></div></div><div class=\"ds-balance-right\"><div class=\"ds-cap\">TOTAL</div><div class=\"ds-total\">R$ 165,50</div></div></div></div>",
+      "css": ".ds-balance-sheet { background: #262626; padding: 20px; border-radius: 16px 16px 0 0; } .ds-balance { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #404040; border-radius: 8px; color: #fff; } .ds-balance-left { display: flex; gap: 12px; align-items: center; } .ds-balance-right { text-align: right; } .ds-cap { font-size: 12px; font-weight: 700; color: #a3a3a3; } .ds-saldo { font-size: 18px; font-weight: 700; border-bottom: 1px solid #22c55e; min-width: 100px; } .ds-sobra { font-size: 12px; color: #4ade80; margin-top: 4px; } .ds-total { font-size: 18px; font-weight: 700; color: #86efac; }"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "description": "Navegação inferior em três abas.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab ds-tab-active\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z\"/></svg>Minhas Listas</a><a class=\"ds-tab\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><path d=\"M8.6 13.5l6.8 4M15.4 6.5l-6.8 4\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>Compartilhadas</a><a class=\"ds-tab\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z\"/></svg>Perfil</a></nav>",
+      "css": ".ds-tabs { display: flex; background: #333; padding: 6px 0 5px; } .ds-tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: gray; text-decoration: none; } .ds-tab-active { color: #42f44b; } .ds-tab:focus-visible { outline: 2px solid #22d3ee; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "O Carrinho Noturno",
+    "overview": "O InterativeList é um painel de bolso escuro e calmo que acompanha a compra no corredor do mercado. O fundo quase preto apaga a moldura da interface e deixa à frente só o que importa: o nome dos itens, o que já foi pego e quanto dinheiro sobra. A interface fica quieta, e a cor só aparece quando carrega informação.\n\nA densidade é média, com alvos de toque confortáveis e listas que se leem de relance. A profundidade vem de camadas tonais de cinza neutro (fundo → cartão → linha), não de sombras. Os componentes são práticos e discretos: funcionam sem chamar atenção, e o conteúdo (itens, preços, saldo) é o protagonista.\n\nO sistema atual vem inteiro do tema padrão do native-base, sem um arquivo de tema próprio, e usa o mesmo visual escuro em Android, iOS e web. O PRODUCT.md registra como meta adaptar a interface às convenções nativas de cada sistema. Este documento descreve o que está implementado hoje.",
+    "keyCharacteristics": [
+      "Tema escuro único (userInterfaceStyle: light no app.json, mas todas as telas pintam o fundo de cinza quase preto).",
+      "Camadas tonais neutras em vez de sombras para separar superfícies.",
+      "Dois destaques com papéis distintos: verde para dinheiro e conclusão, ciano para ações e navegação dentro da lista.",
+      "Fonte do sistema, hierarquia feita por tamanho e peso.",
+      "Cantos generosos em cartões e botões principais, mais contidos em linhas de item."
+    ],
+    "rules": [
+      { "name": "The Money Is Green Rule", "body": "Verde significa dinheiro ou \"já peguei\". Ele não deve ser usado em ações genéricas de navegação.", "section": "colors" },
+      { "name": "The Cyan Moves Rule", "body": "Ciano significa \"faça algo aqui dentro\": adicionar, confirmar, compartilhar, focar. Ele nunca representa valores monetários.", "section": "colors" },
+      { "name": "The Quiet Base Rule", "body": "Telas são cinza neutro até que algo tenha significado. Cor sem papel semântico não entra.", "section": "colors" },
+      { "name": "The Figures Stand Out Rule", "body": "Valores em R$ que a pessoa precisa ver no mercado usam peso bold. As legendas desses valores ficam pequenas, apagadas e em caixa alta.", "section": "typography" },
+      { "name": "The Thumb Zone Rule", "body": "A ação principal de cada tela de lista fica presa no rodapé, ao alcance do polegar.", "section": "layout" },
+      { "name": "The Tone Before Shadow Rule", "body": "Para destacar uma superfície, clareie um degrau na escala neutra. Não confie em sombra no tema escuro.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do usar Tinta Noturna como fundo de toda tela nova e empilhar superfícies subindo um degrau de cinza por nível.",
+      "Do reservar o verde para dinheiro e conclusão (item comprado, saldo, total, lista 100%) e o ciano para ações e foco dentro da lista.",
+      "Do manter os valores em R$ em bold, com legenda de 12px em caixa alta e Rótulo Apagado.",
+      "Do prender a ação principal das telas de lista no rodapé, com altura de 48px.",
+      "Do usar raio de 16px em cartões e painéis, 12px em campos e 8px em linhas de item."
+    ],
+    "donts": [
+      "Don't introduzir azul (blue.500, blue.800) ou emerald: são resíduos encontrados nas telas de nova lista, carregamento e perfil, fora da paleta.",
+      "Don't usar superfícies claras dentro do tema escuro, como o campo gray.100 da tela de login ou o campo de preço #F5F5F5. São exceções herdadas, não padrão.",
+      "Don't criar novos verdes avulsos como #42f44b (tab bar) ou #3ebd93 (checkbox). Use Verde Comprovante.",
+      "Don't depender de sombra para separar superfícies no tema escuro."
+    ]
+  }
+}
