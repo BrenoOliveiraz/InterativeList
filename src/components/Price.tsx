@@ -1,55 +1,87 @@
-import React from 'react';
-import { View, TextInput, StyleSheet } from 'react-native';
-import { usePrice } from '../hooks/usePrice';
+import React, { useEffect, useRef, useState } from 'react';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { colors } from '../theme';
+import { formatPriceInput, parsePrice } from '../utils/money';
 
 interface PriceProps {
-  id: string;
-  initialPrice?: string | number | null;
-  onChange?: (id: string, price: number) => void;
+  value: number | null;
+  /** Nome lido pelo leitor de tela, ex.: "Preço de Arroz". */
+  label: string;
+  /** Chamado uma vez, quando a pessoa termina de editar. */
+  onCommit: (value: number | null) => void;
+  muted?: boolean;
 }
 
-const Price = ({ id, onChange }: PriceProps) => {
-    
-  const { price, placeholderPrice, updatePrice } = usePrice(id, onChange);
+/** Campo de preço em reais. Grava ao terminar a edição, não a cada tecla. */
+export default function Price({ value, label, onCommit, muted = false }: PriceProps) {
+  const [text, setText] = useState(formatPriceInput(value));
+  const editing = useRef(false);
+
+  // Atualizações de outras pessoas aparecem, mas não atropelam a digitação.
+  useEffect(() => {
+    if (!editing.current) setText(formatPriceInput(value));
+  }, [value]);
+
+  const commit = () => {
+    editing.current = false;
+    const next = parsePrice(text);
+    setText(formatPriceInput(next));
+    if (next !== value) onCommit(next);
+  };
 
   return (
-    <View style={styles.container}>
+    <View style={styles.field}>
+      <Text style={[styles.prefix, muted && styles.muted]} accessibilityElementsHidden importantForAccessibility="no">
+        R$
+      </Text>
       <TextInput
-        style={styles.input}
-        keyboardType="numeric"
-        value={price}
-        onChangeText={updatePrice}
-        placeholder={placeholderPrice ? ` ${placeholderPrice}` : ''}
-        placeholderTextColor="#999"
+        style={[styles.input, muted && styles.muted]}
+        value={text}
+        onChangeText={setText}
+        onFocus={() => {
+          editing.current = true;
+        }}
+        onBlur={commit}
+        onSubmitEditing={commit}
+        keyboardType="decimal-pad"
+        returnKeyType="done"
+        placeholder="0,00"
+        placeholderTextColor={colors.mutedLabel}
+        selectTextOnFocus
+        maxLength={9}
+        accessibilityLabel={label}
       />
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
-  container: {
-    justifyContent: 'center', 
-    alignItems: 'center',     
-    padding: 4,
+  field: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 44,
+    minWidth: 92,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.liftedGray,
+    backgroundColor: colors.cartShell,
+  },
+  prefix: {
+    color: colors.mutedLabel,
+    fontSize: 12,
+    marginRight: 4,
   },
   input: {
-    height: 40, 
-    width: 40,
-    backgroundColor: '#F5F5F5',
-    borderColor: '#D1D1D1',
-    borderWidth: 1,
-    borderRadius: 20, 
-    paddingHorizontal: 0, 
+    flex: 1,
+    minWidth: 52,
+    color: colors.paperWhite,
     fontSize: 16,
-    textAlign: 'center',
-    textAlignVertical: 'center', 
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
+    textAlign: 'right',
+    fontVariant: ['tabular-nums'],
+    paddingVertical: 0,
+  },
+  muted: {
+    color: colors.mutedLabel,
   },
 });
-
-
-export default Price;

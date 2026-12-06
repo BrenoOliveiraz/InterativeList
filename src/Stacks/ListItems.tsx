@@ -1,178 +1,215 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { VStack, Box, Button, Text, Spinner, Pressable, HStack } from 'native-base';
-import { useRoute, useNavigation } from '@react-navigation/native';
+import React, { useMemo, useState } from 'react';
+import { Box, Button, HStack, Icon, IconButton, Pressable, Spinner, Text, VStack } from 'native-base';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import DraggableFlatList from 'react-native-draggable-flatlist';
+import DraggableFlatList, { type RenderItemParams } from 'react-native-draggable-flatlist';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import Title from '../components/Title';
-import Prices from '../components/Price';
+import Screen from '../components/Screen';
+import ScreenHeader from '../components/ScreenHeader';
+import Price from '../components/Price';
 import Balance from '../components/Balance';
-import CheckboxYT from '../components/Checkbox';
-
-import useItemsFromList from '../hooks/useItemsList';
+import Checkbox from '../components/Checkbox';
 import AddItemModal from '../components/ModalItemNovo';
+import useList from '../hooks/useList';
+import { parsePrice, toCents } from '../utils/money';
+import type { ListItem, RootStackScreenProps } from '../types';
 
-export default function ListScreen() {
-  const route = useRoute();
-  const navigation = useNavigation();
-  const { listId, listName } = route.params as { listId: string, listName: string };
+export default function ListScreen({ route, navigation }: RootStackScreenProps<'ListScreen'>) {
+  const { listId, listName } = route.params;
+  const insets = useSafeAreaInsets();
+  const { items, loading, missing, loadError, saveError, dismissSaveError, updateItem, addItem, removeItem, reorder } =
+    useList(listId);
 
-  const { serverItems, updateItems, loading } = useItemsFromList(listId);
   const [modalVisible, setModalVisible] = useState(false);
-  const [localItems, setLocalItems] = useState<any[]>([]);
-  
-  // NOVO: Estado para controlar qual item está sendo editado
-  const [editingItem, setEditingItem] = useState<{id: string, name: string} | null>(null);
+  const [editingItem, setEditingItem] = useState<{ id: string; name: string } | null>(null);
 
-  useEffect(() => {
-    if (serverItems && serverItems.length > 0 && localItems.length === 0) {
-      setLocalItems(serverItems);
-    }
-  }, [serverItems, localItems.length]);
+  const totalCents = useMemo(
+    () => items.filter((item) => item.selected).reduce((acc, item) => acc + toCents(item.price), 0),
+    [items],
+  );
+  const checkedCount = items.filter((item) => item.selected).length;
 
-  const total = useMemo(() => {
-    return localItems
-      .filter(item => item && item.selected)
-      .reduce((acc, item) => acc + (Number(item.price) || 0), 0);
-  }, [localItems]);
-
-  // MODIFICADO: Função unificada para Adicionar e Editar
-  const handleSaveItem = (name: string) => {
-    let updated;
-    
-    if (editingItem) {
-      // Lógica de Edição (Update)
-      updated = localItems.map(item => 
-        item.id === editingItem.id ? { ...item, name } : item
-      );
-    } else {
-      // Lógica de Adição (Create)
-      const newItem = {
-        id: Math.random().toString(36).substr(2, 9),
-        name,
-        price: 0,
-        selected: false,
-      };
-      updated = [...localItems, newItem];
-    }
-
-    setLocalItems(updated);
-    updateItems(updated);
-    setModalVisible(false);
-    setEditingItem(null); // Limpa o estado após salvar
+  const openNewItem = () => {
+    setEditingItem(null);
+    setModalVisible(true);
   };
 
-  const handleDragEnd = ({ data }: { data: any[] }) => {
-    if (!data) return;
-    setLocalItems(data);
-    updateItems(data);
-  };
-
-  const handlePriceChange = (id: string, newPrice: number) => {
-    const updated = localItems.map(item => item.id === id ? { ...item, price: newPrice } : item);
-    setLocalItems(updated);
-    updateItems(updated);
-  };
-
-  const handleCheckboxToggle = (id: string, selected: boolean) => {
-    const updated = localItems.map(item => item.id === id ? { ...item, selected } : item);
-    setLocalItems(updated);
-    updateItems(updated);
-  };
-
-  // NOVO: Função para abrir o modal em modo edição
-  const openEditModal = (item: any) => {
+  const openEditItem = (item: ListItem) => {
     setEditingItem({ id: item.id, name: item.name });
     setModalVisible(true);
   };
 
-  const renderItem = ({ item, drag, isActive }: any) => (
-    <Pressable onLongPress={drag} delayLongPress={150} disabled={isActive}>
-      <Box
-        p={4}
-        bg={isActive ? 'gray.600' : (item.selected ? 'green.500' : 'gray.700')}
-        borderRadius="lg"
+  const closeModal = () => {
+    setModalVisible(false);
+    setEditingItem(null);
+  };
+
+  const handleSaveItem = (name: string) => {
+    if (editingItem) updateItem(editingItem.id, { name });
+    else addItem(name);
+    closeModal();
+  };
+
+  const handleRemoveItem = (id: string) => {
+    removeItem(id);
+    closeModal();
+  };
+
+  const renderItem = ({ item, drag, isActive }: RenderItemParams<ListItem>) => {
+    const checked = !!item.selected;
+    return (
+      <HStack
+        alignItems="center"
+        pl={1}
+        pr={2}
+        py={1}
         mb={2}
-        opacity={item.selected && !isActive ? 0.6 : 1}
+        borderRadius="lg"
+        bg={isActive ? 'gray.600' : checked ? 'gray.800' : 'gray.700'}
         borderWidth={isActive ? 2 : 0}
         borderColor="cyan.400"
       >
-        <HStack alignItems="center" justifyContent="space-between">
-          <CheckboxYT
-            id={item.id}
-            selected={item.selected}
-            setSelected={(val: boolean) => handleCheckboxToggle(item.id, val)}
-          />
-          
-          {/* MODIFICADO: Clique no texto abre a edição */}
-          <Pressable onPress={() => openEditModal(item)} flex={1} mx={3}>
-            <Text fontSize="md" color="white" strikeThrough={item.selected}>
-              {item.name}
-            </Text>
-          </Pressable>
+        <Checkbox
+          checked={checked}
+          onChange={(value) => updateItem(item.id, { selected: value })}
+          label={item.name}
+        />
 
-          <HStack alignItems="center" space={1}>
-            <Text color="white" fontSize="xs">R$</Text>
-            <Prices id={item.id} initialPrice={item.price || 0} onChange={handlePriceChange} />
-          </HStack>
-        </HStack>
-      </Box>
-    </Pressable>
-  );
+        <Pressable
+          flex={1}
+          minH={12}
+          justifyContent="center"
+          px={1}
+          onPress={() => openEditItem(item)}
+          onLongPress={drag}
+          delayLongPress={200}
+          disabled={isActive}
+          accessibilityRole="button"
+          accessibilityLabel={`Editar ${item.name}`}
+          accessibilityHint="Toque e segure para mudar a ordem"
+        >
+          <Text
+            fontSize="md"
+            color={checked ? 'gray.400' : 'white'}
+            strikeThrough={checked}
+            numberOfLines={2}
+          >
+            {item.name}
+          </Text>
+        </Pressable>
+
+        <Price
+          value={parsePrice(item.price)}
+          label={`Preço de ${item.name}`}
+          muted={checked}
+          onCommit={(price) => updateItem(item.id, { price })}
+        />
+      </HStack>
+    );
+  };
+
+  const body = () => {
+    if (loading) {
+      return <Spinner color="cyan.400" size="lg" flex={1} accessibilityLabel="Carregando itens" />;
+    }
+
+    if (loadError || missing) {
+      return (
+        <VStack flex={1} justifyContent="center" alignItems="center" px={8} space={4}>
+          <Text color="gray.300" textAlign="center" accessibilityLiveRegion="polite">
+            {missing ? 'Esta lista não existe mais ou você perdeu o acesso a ela.' : loadError}
+          </Text>
+          <Button variant="outline" borderColor="gray.600" h={12} onPress={() => navigation.goBack()}>
+            <Text color="white">Voltar às listas</Text>
+          </Button>
+        </VStack>
+      );
+    }
+
+    if (items.length === 0) {
+      return (
+        <VStack flex={1} justifyContent="center" alignItems="center" px={8} space={4}>
+          <Text color="gray.300" textAlign="center">
+            A lista está vazia. Adicione o primeiro item e ele aparece para todo mundo que tem acesso.
+          </Text>
+          <Button bg="cyan.400" _pressed={{ bg: 'cyan.500' }} h={12} px={6} onPress={openNewItem}>
+            <Text color="gray.900" fontWeight="bold">Adicionar item</Text>
+          </Button>
+        </VStack>
+      );
+    }
+
+    return (
+      <DraggableFlatList
+        data={items}
+        keyExtractor={(item) => `item-${item.id}`}
+        renderItem={renderItem}
+        onDragEnd={({ data }) => reorder(data.map((item) => item.id))}
+        activationDistance={20}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20 }}
+      />
+    );
+  };
 
   return (
-    <VStack flex={1} bg="gray.900" pt={10}>
-      <HStack px={5} alignItems="center" justifyContent="space-between" mb={5}>
-        <HStack alignItems="center" space={3} flex={1}>
-          <Button
-            onPress={() => navigation.goBack()}
-            variant="ghost"
-            leftIcon={<MaterialCommunityIcons name="arrow-left" size={24} color="white" />}
-          />
-          <Title color="cyan.400">{listName}</Title>
-        </HStack>
-        
-        {/* MODIFICADO: Botão de adicionar limpa o editingItem antes de abrir */}
-        <Button
-          variant="unstyled"
-          onPress={() => {
-            setEditingItem(null);
-            setModalVisible(true);
-          }}
-        >
-          <MaterialCommunityIcons name="plus-circle" size={32} color="#22d3ee" />
-        </Button>
-      </HStack>
-
-      <Box flex={1}>
-        {loading && localItems.length === 0 ? (
-          <Spinner color="cyan.400" size="lg" flex={1} />
-        ) : (
-          <DraggableFlatList
-            data={localItems}
-            keyExtractor={(item) => `item-${item.id}`}
-            renderItem={renderItem}
-            onDragEnd={handleDragEnd}
-            activationDistance={20}
-            contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20 }}
-          />
+    <Screen padded={false} bottomInset={false}>
+      <Box px={5}>
+        <ScreenHeader
+          title={listName}
+          titleColor="cyan.400"
+          onBack={() => navigation.goBack()}
+          right={
+            <IconButton
+              onPress={openNewItem}
+              accessibilityLabel="Adicionar item"
+              variant="ghost"
+              borderRadius="full"
+              p={2}
+              mr={-2}
+              _pressed={{ bg: 'gray.800' }}
+              icon={<Icon as={MaterialCommunityIcons} name="plus-circle" size="2xl" color="cyan.400" />}
+            />
+          }
+        />
+        {items.length > 0 && (
+          <Text color="gray.400" fontSize="xs" mt={-3} mb={3} accessibilityLiveRegion="polite">
+            {checkedCount} de {items.length} itens no carrinho
+          </Text>
         )}
       </Box>
 
-      <Box w="full" bg="gray.800" p={5} borderTopRadius="2xl" shadow={9}>
-        <Balance total={total} listId={listId} />
+      {saveError && (
+        <Pressable
+          mx={5}
+          mb={3}
+          px={4}
+          py={3}
+          borderRadius="lg"
+          bg="gray.800"
+          borderWidth={1}
+          borderColor="red.400"
+          onPress={dismissSaveError}
+          accessibilityRole="alert"
+          accessibilityHint="Toque para dispensar"
+        >
+          <Text color="red.400" fontSize="sm">{saveError}</Text>
+        </Pressable>
+      )}
+
+      <Box flex={1}>{body()}</Box>
+
+      <Box w="full" bg="gray.800" px={5} pt={5} style={{ paddingBottom: 20 + insets.bottom }} borderTopRadius="2xl">
+        <Balance totalCents={totalCents} listId={listId} />
       </Box>
 
-      {/* MODIFICADO: Props atualizadas para suportar edição */}
-      <AddItemModal 
-        isOpen={modalVisible} 
-        onClose={() => {
-            setModalVisible(false);
-            setEditingItem(null);
-        }} 
-        onSave={handleSaveItem} 
+      <AddItemModal
+        isOpen={modalVisible}
+        onClose={closeModal}
+        onSave={handleSaveItem}
+        onRemove={handleRemoveItem}
         initialData={editingItem}
       />
-    </VStack>
+    </Screen>
   );
 }

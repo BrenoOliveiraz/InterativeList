@@ -1,43 +1,55 @@
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import React from 'react';
-import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { colors, MIN_TOUCH } from '../theme';
+
 interface CheckboxProps {
-  id: string;
-  selected: boolean;
-  setSelected: (value: boolean) => void;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  /** Nome lido pelo leitor de tela, ex.: o nome do item. */
+  label: string;
 }
 
-export default function CheckboxYT({ selected, setSelected }: CheckboxProps) {
-  const toggle = () => {
-    setSelected(!selected);
-  };
-
+/** Caixa de 24 px dentro de uma área de toque de 48 × 48. */
+export default function Checkbox({ checked, onChange, label }: CheckboxProps) {
   return (
-    <View style={styles.container}>
-      <TouchableOpacity
-        style={[styles.touchable, { backgroundColor: selected ? '#3ebd93' : '#ccc' }]}
-        onPress={toggle}
-      >
-        {selected && (
-          <Icon name="check" color="#FFF" size={16} />
-        )}
-      </TouchableOpacity>
-    </View>
+    <Pressable
+      onPress={() => onChange(!checked)}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked }}
+      accessibilityLabel={label}
+      style={({ pressed }) => [styles.hitArea, pressed && styles.pressed]}
+    >
+      <View style={[styles.box, checked ? styles.boxOn : styles.boxOff]}>
+        {checked && <MaterialCommunityIcons name="check-bold" size={16} color={colors.nightInk} />}
+      </View>
+    </Pressable>
   );
 }
 
-
 const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
+  hitArea: {
+    width: MIN_TOUCH,
+    height: MIN_TOUCH,
     alignItems: 'center',
-  },
-  touchable: {
-    height: 20,
-    width: 20,
-    borderRadius: 4,
     justifyContent: 'center',
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  box: {
+    width: 24,
+    height: 24,
+    borderRadius: 6,
+    borderWidth: 2,
     alignItems: 'center',
-    backgroundColor: '#ccc',
+    justifyContent: 'center',
+  },
+  boxOff: {
+    borderColor: colors.softText,
+  },
+  boxOn: {
+    backgroundColor: colors.receiptGreen,
+    borderColor: colors.receiptGreen,
   },
 });
