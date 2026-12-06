@@ -1,138 +1,124 @@
 import React, { useState } from 'react';
-import { 
-  VStack, Box, Button, Text, Input, IconButton, 
-  HStack, ArrowBackIcon, useToast, Icon 
-} from 'native-base';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { Box, Button, HStack, Icon, Input, Text, VStack, useToast } from 'native-base';
 import { doc, updateDoc, arrayUnion } from 'firebase/firestore';
-import { db } from '../services/FirebaseConfig';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { auth, db } from '../services/FirebaseConfig';
+import Screen from '../components/Screen';
+import ScreenHeader from '../components/ScreenHeader';
+import { dataErrorMessage, isValidEmail } from '../utils/errors';
+import type { RootStackScreenProps } from '../types';
 
-export default function ShareListScreen() {
-    const route = useRoute();
-    const navigation = useNavigation();
-    const toast = useToast();
-    
-    // Pegamos o ID da lista que veio da MyListsScreen
-    const { listId } = route.params as { listId: string }; 
-    
-    const [emailToShare, setEmailToShare] = useState('');
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
+export default function ShareListScreen({ route, navigation }: RootStackScreenProps<'ShareListScreen'>) {
+  const toast = useToast();
+  const { listId } = route.params;
 
-    const handleShare = async () => {
-        const emailFormatado = emailToShare.trim().toLowerCase();
+  const [emailToShare, setEmailToShare] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-        // Validações
-        if (!emailFormatado) {
-            setError('O e-mail não pode estar vazio.');
-            return;
-        }
-        if (!emailFormatado.includes('@')) {
-            setError('Digite um e-mail válido.');
-            return;
-        }
+  const handleShare = async () => {
+    const email = emailToShare.trim().toLowerCase();
 
-        setLoading(true);
-        setError('');
+    if (!email) {
+      setError('Digite o e-mail da pessoa.');
+      return;
+    }
+    if (!isValidEmail(email)) {
+      setError('Esse e-mail não parece válido. Confira e tente de novo.');
+      return;
+    }
+    if (email === auth.currentUser?.email?.toLowerCase()) {
+      setError('Esse é o seu e-mail. Digite o de quem vai usar a lista com você.');
+      return;
+    }
 
-        try {
-            const listRef = doc(db, 'lists', listId);
+    setLoading(true);
+    setError('');
+    try {
+      // arrayUnion não duplica o e-mail se ele já tiver acesso.
+      await updateDoc(doc(db, 'lists', listId), { sharedWith: arrayUnion(email) });
+      toast.show({
+        placement: 'top',
+        render: () => (
+          <HStack bg="gray.700" px={4} py={3} borderRadius="xl" space={2} alignItems="center" accessibilityLiveRegion="polite">
+            <Icon as={MaterialCommunityIcons} name="check-circle" color="green.400" size="sm" />
+            <Text color="white">Lista compartilhada com {email}</Text>
+          </HStack>
+        ),
+      });
+      navigation.goBack();
+    } catch (e) {
+      console.error('Erro ao compartilhar:', e);
+      setError(dataErrorMessage(e, 'Não foi possível compartilhar a lista. Tente de novo.'));
+      setLoading(false);
+    }
+  };
 
-            // arrayUnion adiciona ao array no Firebase sem duplicar
-            await updateDoc(listRef, {
-                sharedWith: arrayUnion(emailFormatado)
-            });
+  return (
+    <Screen>
+      <ScreenHeader title="Compartilhar" onBack={() => navigation.goBack()} />
 
-            toast.show({
-                description: "Lista compartilhada com sucesso!",
-                placement: "top",
-                bg: "green.600"
-            });
+      <Box bg="gray.800" p={6} borderRadius="2xl">
+        <VStack space={4}>
+          <Icon as={MaterialCommunityIcons} name="account-plus" size="xl" color="cyan.400" alignSelf="center" accessibilityElementsHidden />
 
-            navigation.goBack();
-        } catch (err: any) {
-            console.error('Erro ao compartilhar:', err);
-            setError('Não foi possível compartilhar a lista.');
-        } finally {
-            setLoading(false);
-        }
-    };
+          <Text color="gray.300" textAlign="center" fontSize="md" nativeID="share-instructions">
+            Digite o e-mail da pessoa que terá acesso a esta lista.
+          </Text>
 
-    return (
-        <VStack flex={1} p={5} bg="gray.900" pt={12}>
-            {/* Cabeçalho */}
-            <HStack alignItems="center" mb={8}>
-                <IconButton 
-                    variant="ghost"
-                    icon={<ArrowBackIcon size="md" color="white" />} 
-                    onPress={() => navigation.goBack()}
-                />
-                <Text color="white" fontSize="2xl" fontWeight="bold" ml={2}>
-                    Compartilhar
-                </Text>
-            </HStack>
+          <Input
+            placeholder="exemplo@email.com"
+            placeholderTextColor="gray.400"
+            value={emailToShare}
+            onChangeText={(text) => {
+              setEmailToShare(text);
+              setError('');
+            }}
+            bg="gray.700"
+            color="white"
+            h={12}
+            px={4}
+            fontSize="md"
+            borderRadius="xl"
+            borderWidth={1}
+            borderColor={error ? 'red.500' : 'transparent'}
+            _focus={{ borderColor: 'cyan.400', bg: 'gray.700' }}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            textContentType="emailAddress"
+            returnKeyType="send"
+            onSubmitEditing={handleShare}
+            accessibilityLabel="E-mail de quem vai ter acesso"
+          />
 
-            {/* Card de Input */}
-            <Box bg="gray.800" p={6} borderRadius="2xl" shadow={5}>
-                <VStack space={4}>
-                    <Icon 
-                        as={MaterialCommunityIcons} 
-                        name="account-plus" 
-                        size="xl" 
-                        color="cyan.400" 
-                        alignSelf="center"
-                        mb={2}
-                    />
-                    
-                    <Text color="gray.300" textAlign="center" fontSize="md">
-                        Digite o e-mail da pessoa que terá acesso a esta lista.
-                    </Text>
-
-                    <Input
-                        placeholder="exemplo@email.com"
-                        value={emailToShare}
-                        onChangeText={(text) => {
-                            setEmailToShare(text);
-                            setError('');
-                        }}
-                        bg="gray.700"
-                        color="white"
-                        py={3}
-                        px={4}
-                        fontSize="md"
-                        borderRadius="xl"
-                        borderWidth={1}
-                        borderColor={error ? "red.500" : "transparent"}
-                        _focus={{ borderColor: "cyan.400", bg: "gray.700" }}
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                    />
-
-                    {error ? (
-                        <Text color="red.400" fontSize="xs" textAlign="center">
-                            {error}
-                        </Text>
-                    ) : null}
-
-                    <Button
-                        mt={4}
-                        onPress={handleShare}
-                        bg="cyan.500"
-                        isLoading={loading}
-                        _pressed={{ bg: 'cyan.600' }}
-                        borderRadius="xl"
-                        h={12}
-                        _text={{ fontWeight: 'bold', fontSize: 'md' }}
-                    >
-                        COMPARTILHAR AGORA
-                    </Button>
-                </VStack>
-            </Box>
-            
-            <Text color="gray.500" fontSize="xs" textAlign="center" mt={6} px={10}>
-                A pessoa convidada poderá ver, adicionar e marcar itens como comprados.
+          {error ? (
+            <Text color="red.400" fontSize="sm" textAlign="center" accessibilityLiveRegion="polite" accessibilityRole="alert">
+              {error}
             </Text>
+          ) : null}
+
+          <Button
+            mt={2}
+            onPress={handleShare}
+            isLoading={loading}
+            isLoadingText="Compartilhando…"
+            bg="cyan.400"
+            _pressed={{ bg: 'cyan.500' }}
+            _loading={{ bg: 'cyan.400', _text: { color: 'gray.900' } }}
+            _spinner={{ color: 'gray.900' }}
+            borderRadius="xl"
+            h={12}
+            _text={{ color: 'gray.900', fontWeight: 'bold', fontSize: 'md' }}
+          >
+            Compartilhar
+          </Button>
         </VStack>
-    );
+      </Box>
+
+      <Text color="gray.400" fontSize="sm" textAlign="center" mt={6} px={6}>
+        A pessoa convidada poderá ver, adicionar e marcar itens como comprados.
+      </Text>
+    </Screen>
+  );
 }

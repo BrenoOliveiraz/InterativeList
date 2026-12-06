@@ -1,12 +1,10 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Ionicons } from '@expo/vector-icons'; 
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import MyListsScreen from './MyListsScreen';
 import SharedListsScreen from './sharedListScreen';
 import ProfileScreen from './perfil';
-
-
-
+import { colors } from '../theme';
 
 const Tab = createBottomTabNavigator();
 
@@ -14,45 +12,38 @@ export default function Tabs() {
   return (
     <Tab.Navigator
       screenOptions={{
-        tabBarActiveTintColor: '#42f44b', 
-        tabBarInactiveTintColor: 'gray', 
+        headerShown: false,
+        tabBarActiveTintColor: colors.aisleCyan,
+        tabBarInactiveTintColor: colors.mutedLabel,
         tabBarStyle: {
-          backgroundColor: '#333', 
-          paddingBottom: 5, 
+          backgroundColor: colors.cartShell,
+          borderTopColor: colors.aisleGray,
         },
+        tabBarLabelStyle: { fontSize: 12 },
       }}
     >
       <Tab.Screen
         name="MyListsScreen"
         component={MyListsScreen}
         options={{
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="list" color={color} size={size} /> 
-          ),
-          tabBarLabel: 'Minhas Listas',
-          headerShown: false,
+          tabBarLabel: 'Minhas listas',
+          tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="format-list-checks" color={color} size={size} />,
         }}
       />
       <Tab.Screen
         name="SharedListsScreen"
         component={SharedListsScreen}
         options={{
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="share-social" color={color} size={size} />
-          ),
-          tabBarLabel: 'Listas Compartilhadas',
-          headerShown: false,
+          tabBarLabel: 'Compartilhadas',
+          tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="account-multiple" color={color} size={size} />,
         }}
       />
       <Tab.Screen
         name="Perfil"
         component={ProfileScreen}
         options={{
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person" color={color} size={size} /> 
-          ),
-          tabBarLabel: 'Perfil', 
-          headerShown: false,
+          tabBarLabel: 'Perfil',
+          tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="account-circle" color={color} size={size} />,
         }}
       />
     </Tab.Navigator>

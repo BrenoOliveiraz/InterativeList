@@ -15,6 +15,8 @@ export interface ShoppingList {
   saldo?: number;
   sharedWith?: string[];
   ownerId?: string;
+  /** Posição definida pelo dono ao arrastar as listas. */
+  order?: number;
 }
 
 export type RootStackParamList = {
@@ -22,7 +24,6 @@ export type RootStackParamList = {
   ShareListScreen: { listId: string };
   AddList: undefined;
   ListScreen: { listId: string; listName: string };
-  EditList: { listName: string };
   InitialScreen: undefined;
   Login: undefined;
   FormRegister: undefined;

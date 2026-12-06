@@ -1,182 +1,170 @@
 import React, { useState } from 'react';
-import { VStack, Box, Button, Text, ScrollView, HStack, Input, Icon } from 'native-base';
-import { AddIcon, CloseIcon } from 'native-base';
-import { auth, db } from '../services/FirebaseConfig';
-import Title from '../components/Title';
-import { doc, setDoc, collection } from 'firebase/firestore';
-import { MaterialIcons } from '@expo/vector-icons';
+import { Box, Button, HStack, Icon, IconButton, Input, ScrollView, Text, VStack, type IInputProps } from 'native-base';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import Screen from '../components/Screen';
+import ScreenHeader from '../components/ScreenHeader';
 import { handleSaveList } from '../services/Api';
-import type { RootStackScreenProps } from '../types';
+import { dataErrorMessage } from '../utils/errors';
+import { formatBRL, parsePrice, toCents } from '../utils/money';
+import type { ListItem, RootStackScreenProps } from '../types';
 
-
-interface Item {
-  id: string;
-  name: string;
-  price: number | null;
-}
+const inputStyle: IInputProps = {
+  bg: 'gray.800',
+  color: 'white',
+  h: 12,
+  px: 4,
+  fontSize: 'md',
+  borderRadius: 'xl',
+  borderColor: 'gray.700',
+  placeholderTextColor: 'gray.400',
+  _focus: { borderColor: 'cyan.400', bg: 'gray.800' },
+};
 
 const AddList = ({ navigation }: RootStackScreenProps<'AddList'>) => {
-  const [listName, setListName] = useState<string>('');
-  const [itemName, setItemName] = useState<string>('');
-  const [itemPrice, setItemPrice] = useState<string>(''); 
-  const [items, setItems] = useState<Item[]>([]);
-  const [error, setError] = useState<string>('');
-  const [emailToShare, setEmailToShare] = useState<string>('');
+  const [listName, setListName] = useState('');
+  const [itemName, setItemName] = useState('');
+  const [itemPrice, setItemPrice] = useState('');
+  const [items, setItems] = useState<ListItem[]>([]);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const handleAddItem = () => {
-    if (itemName.trim()) {
-      const newItem: Item = {
-        id: Date.now().toString(),
-        name: itemName,
-        price: itemPrice ? parseFloat(itemPrice) : null,  // Adiciona o preço ao item
-      };
-      setItems([...items, newItem]);
-      setItemName('');
-      setItemPrice('');  // Limpa o preço após adicionar
+    const name = itemName.trim();
+    if (!name) return;
+    setItems((prev) => [
+      ...prev,
+      { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`, name, price: parsePrice(itemPrice), selected: false },
+    ]);
+    setItemName('');
+    setItemPrice('');
+  };
+
+  const handleSave = async () => {
+    if (!listName.trim()) {
+      setNameError('Dê um nome para a lista.');
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      await handleSaveList(listName, items);
+      navigation.goBack();
+    } catch (e) {
+      setError(e instanceof Error && !('code' in e) ? e.message : dataErrorMessage(e, 'Não foi possível salvar a lista. Tente de novo.'));
+      setSaving(false);
     }
   };
 
-  const handleRemoveItem = (id: string) => {
-    setItems(items.filter(item => item.id !== id));
-  };
-
   return (
-    <VStack flex={1} p={5} bg="gray.900">
-      <Title color="white">Adicionar Nova Lista</Title>
+    <Screen>
+      <ScreenHeader title="Nova lista" onBack={() => navigation.goBack()} />
 
-      <Box mt={4}>
+      <VStack space={1}>
         <Input
-          placeholder="Insira o nome da lista"
+          {...inputStyle}
+          placeholder="Nome da lista (ex.: Mercado da semana)"
           value={listName}
-          onChangeText={setListName}
-          bg="gray.700"
-          borderRadius="md"
-          color="white"
-          p={4}
-          borderColor="gray.600"
-          _focus={{
-            borderColor: "blue.500",
-            bg: "gray.800",
-            shadow: 2
+          onChangeText={(text) => {
+            setListName(text);
+            setNameError(null);
           }}
+          borderColor={nameError ? 'red.500' : 'gray.700'}
+          accessibilityLabel="Nome da lista"
+          maxLength={60}
         />
-      </Box>
+        {nameError && (
+          <Text color="red.400" fontSize="xs" accessibilityLiveRegion="polite">{nameError}</Text>
+        )}
+      </VStack>
 
-      {/* <Box mt={4}>
+      <HStack alignItems="center" space={2} mt={4}>
         <Input
-          placeholder="Insira o email opcional para compartilhar"
-          value={emailToShare}
-          onChangeText={setEmailToShare}
-          bg="gray.700"
-          borderRadius="md"
-          color="white"
-          p={4}
-          borderColor="gray.600"
-          _focus={{
-            borderColor: "blue.500",
-            bg: "gray.800",
-            shadow: 2
-          }}
+          {...inputStyle}
+          flex={3}
+          placeholder="Item"
+          value={itemName}
+          onChangeText={setItemName}
+          returnKeyType="done"
+          onSubmitEditing={handleAddItem}
+          accessibilityLabel="Nome do item"
+          maxLength={80}
         />
-      </Box> */}
+        <Input
+          {...inputStyle}
+          flex={2}
+          placeholder="R$ (opcional)"
+          value={itemPrice}
+          onChangeText={setItemPrice}
+          keyboardType="decimal-pad"
+          accessibilityLabel="Preço do item, opcional"
+        />
+        <IconButton
+          onPress={handleAddItem}
+          isDisabled={!itemName.trim()}
+          accessibilityLabel="Adicionar item à lista"
+          bg="cyan.400"
+          _pressed={{ bg: 'cyan.500' }}
+          _disabled={{ bg: 'gray.700', opacity: 1 }}
+          borderRadius="xl"
+          w={12}
+          h={12}
+          icon={<Icon as={MaterialCommunityIcons} name="plus" color="gray.900" size="md" />}
+        />
+      </HStack>
 
-      <Box mt={4}>
-        <HStack alignItems="center">
-          <Input
-            flex={1}
-            placeholder="Insira o nome do item"
-            value={itemName}
-            onChangeText={setItemName}
-            bg="gray.700"
-            borderRadius="md"
-            color="white"
-            p={4}
-            borderColor="gray.600"
-            mr={2}
-            _focus={{
-              borderColor: "blue.500",
-              bg: "gray.800",
-              shadow: 2
-            }}
-          />
-          <Input
-            flex={1}
-            placeholder="Preço (opcional)"
-            value={itemPrice}
-            onChangeText={setItemPrice}
-            keyboardType="numeric"
-            bg="gray.700"
-            borderRadius="md"
-            color="white"
-            p={4}
-            borderColor="gray.600"
-            _focus={{
-              borderColor: "blue.500",
-              bg: "gray.800",
-              shadow: 2
-            }}
-          />
-          <Button
-            onPress={handleAddItem}
-            bg="green.500"
-            borderRadius="md"
-            p={2}
-            mx={2}
-            height={12}
-            flexDirection="row"
-            alignItems="center"
-            justifyContent="center"
-            _pressed={{
-              bg: "green.600"
-            }}
-            shadow={2}
-          >
-            <Icon as={MaterialIcons} name="add" color="white" size="md" />
-          </Button>
-        </HStack>
-      </Box>
-
-      <ScrollView mt={4} bg="gray.800" borderRadius="md" p={4} shadow={3}>
+      <ScrollView mt={4} flex={1} bg="gray.800" borderRadius="2xl" p={3} keyboardShouldPersistTaps="handled">
         {items.length > 0 ? (
           items.map((item) => (
-            <HStack key={item.id} mb={2} p={4} bg="gray.700" borderRadius="md" shadow={2} alignItems="center" justifyContent="space-between">
-              <Text color="white">{item.name}</Text>
-              {item.price && (
-                <Text color="white"> R${item.price.toFixed(2)}</Text>
+            <HStack key={item.id} mb={2} pl={4} pr={1} minH={12} bg="gray.700" borderRadius="lg" alignItems="center">
+              <Text color="white" flex={1} numberOfLines={2}>{item.name}</Text>
+              {item.price !== null && item.price !== undefined && (
+                <Text color="gray.300" mx={2} style={{ fontVariant: ['tabular-nums'] }}>
+                  {formatBRL(toCents(item.price))}
+                </Text>
               )}
-              <Button
-                onPress={() => handleRemoveItem(item.id)}
-                bg="red.500"
+              <IconButton
+                onPress={() => setItems((prev) => prev.filter((i) => i.id !== item.id))}
+                accessibilityLabel={`Remover ${item.name}`}
+                variant="ghost"
                 borderRadius="full"
-                p={2}
-                _pressed={{
-                  bg: "red.700"
-                }}
-                shadow={2}
-              >
-                <CloseIcon color="white" size='sm' />
-              </Button>
+                p={3}
+                _pressed={{ bg: 'gray.600' }}
+                icon={<Icon as={MaterialCommunityIcons} name="close" color="gray.300" size="sm" />}
+              />
             </HStack>
           ))
         ) : (
-          <Text color="white">Nenhum item adicionado ainda.</Text>
+          <Text color="gray.400" p={2}>
+            Nenhum item ainda. Você também pode adicionar itens depois, dentro da lista.
+          </Text>
         )}
       </ScrollView>
 
-      <Box mt={8} w="100%">
+      {error && (
+        <Text color="red.400" fontSize="sm" mt={3} accessibilityLiveRegion="polite" accessibilityRole="alert">
+          {error}
+        </Text>
+      )}
+
+      <Box py={4} w="100%">
         <Button
-onPress={() => handleSaveList(listName, items, navigation)}          bg="blue.800"
+          onPress={handleSave}
+          isLoading={saving}
+          isLoadingText="Salvando…"
+          bg="cyan.400"
+          _pressed={{ bg: 'cyan.500' }}
+          _loading={{ bg: 'cyan.400', _text: { color: 'gray.900' } }}
+          _spinner={{ color: 'gray.900' }}
           w="100%"
-          borderRadius="md"
-          shadow={3}
-          _pressed={{
-            bg: "blue.900"
-          }}
+          h={12}
+          borderRadius="2xl"
+          _text={{ color: 'gray.900', fontWeight: 'bold', fontSize: 'md' }}
         >
-          <Text color="white">Salvar Lista</Text>
+          Salvar lista
         </Button>
       </Box>
-    </VStack>
+    </Screen>
   );
 };
 

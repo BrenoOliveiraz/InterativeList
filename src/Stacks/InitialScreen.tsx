@@ -11,7 +11,7 @@ const InitialScreen = ({ navigation }: RootStackScreenProps<'InitialScreen'>) =>
 
   return (
     <Center flex={1} bg="gray.900">
-      <Spinner color="blue.500" />
+      <Spinner color="cyan.400" accessibilityLabel="Carregando" />
     </Center>
   );
 };

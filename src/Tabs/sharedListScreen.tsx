@@ -1,140 +1,108 @@
-import React, { useState, useEffect } from 'react';
-import { VStack, Box, Button, Text, Icon, IconButton, CloseIcon } from 'native-base';
+import React, { useEffect, useState } from 'react';
+import { Alert, FlatList } from 'react-native';
+import { Icon, IconButton, Spinner, Text, VStack } from 'native-base';
 import { useNavigation } from '@react-navigation/native';
-import { collection, query, where, onSnapshot, doc, deleteDoc } from 'firebase/firestore';
-import { auth, db } from '../services/FirebaseConfig';
-import Title from '../components/Title';
-import type { ShoppingList } from '../types';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Alert as RNAlert } from 'react-native';
+
+import Screen from '../components/Screen';
+import ScreenHeader from '../components/ScreenHeader';
+import ListCard from '../components/ListCard';
+import { fetchSharedLists, leaveSharedList } from '../services/Api';
+import { dataErrorMessage } from '../utils/errors';
+import type { ShoppingList } from '../types';
 
 export default function SharedListsScreen() {
-    const [sharedLists, setSharedLists] = useState<ShoppingList[]>([]);
-    const navigation = useNavigation();
+  const navigation = useNavigation();
+  const [sharedLists, setSharedLists] = useState<ShoppingList[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-const fetchSharedLists = () => {
-    const user = auth.currentUser;
-    if (!user || !user.email) return;
-
-    const userListsRef = collection(db, 'lists');
-    
-    // Busca listas onde seu e-mail está, mas filtramos o dono no código
-    const q = query(userListsRef, where('sharedWith', 'array-contains', user.email.toLowerCase())); 
-
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-        const lists = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as ShoppingList);
-
-        // FILTRO: Só mostra listas onde o ownerId é DIFERENTE do seu UID
-        const onlySharedWithMe = lists.filter(list => list.ownerId !== user.uid);
-
-        setSharedLists(onlySharedWithMe);
-    });
-
-    return unsubscribe;
-};
-
-    useEffect(() => {
-        const unsubscribe = fetchSharedLists();
-
-        return () => {
-            if (typeof unsubscribe === 'function') {
-                unsubscribe();
-            }
-        };
-    }, []);
-
-  
-    const handleRemoveItem = (itemId: string) => {
-        RNAlert.alert(
-            "Confirmar Remoção",
-            "Você realmente deseja remover esta lista?",
-            [
-                {
-                    text: "Cancelar",
-                    style: "cancel"
-                },
-                {
-                    text: "Remover",
-                    onPress: async () => {
-                        const user = auth.currentUser;
-                        if (user) {
-                            const listRef = doc(db, 'users', user.uid, 'lists', itemId);
-                            await deleteDoc(listRef)
-                                .then(() => {
-                                    console.log('Lista removida do Firestore');
-                                })
-                                .catch((error) => {
-                                    console.error('Erro ao remover a lista do Firestore:', error);
-                                });
-                        }
-                    }
-                }
-            ]
-        );
-    };
-
-    
-    const renderItem = ({ item }: { item: ShoppingList }) => (
-        <Box
-            key={item.id}
-            p={4}
-            bg="gray.700"
-            borderRadius="lg"
-            mb={2}
-            shadow={2}
-            flexDirection="row"
-            alignItems="center"
-            justifyContent="space-between"
-        >
-            <Text
-                fontSize="xl"
-                color="white"
-              onPress={() => handleListPress(item.id, item.name)}
-            >
-                {item.name}
-            </Text>
-
-            <CloseIcon
-                bg="red.500"
-                borderRadius="full"
-                p={2}
-                _pressed={{
-                    bg: "red.700"
-                }}
-                shadow={2}
-                color="white" size='sm'
-                onPress={() => handleRemoveItem(item.id)}
-            />
-        </Box>
+  useEffect(() => {
+    const unsubscribe = fetchSharedLists(
+      (lists) => {
+        setSharedLists(lists);
+        setError(null);
+        setLoading(false);
+      },
+      (e) => {
+        console.error('Erro ao carregar listas compartilhadas:', e);
+        setError(dataErrorMessage(e, 'Não foi possível carregar as listas. Verifique sua conexão.'));
+        setLoading(false);
+      },
     );
+    if (!unsubscribe) setLoading(false);
+    return unsubscribe;
+  }, []);
 
-    const handleListPress = (listId: string, listName: string) => {
-        navigation.navigate('ListScreen', { listId, listName });
-    };
+  const confirmLeave = (list: ShoppingList) => {
+    Alert.alert(
+      'Sair da lista?',
+      `Você deixa de ver "${list.name}". A lista continua com quem a compartilhou, que pode convidar você de novo.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Sair',
+          style: 'destructive',
+          onPress: () =>
+            leaveSharedList(list.id).catch((e) => Alert.alert('Não foi possível sair da lista', dataErrorMessage(e))),
+        },
+      ],
+    );
+  };
 
-    const handleBack = () => {
-        navigation.goBack();
-    };
+  const body = () => {
+    if (loading) return <Spinner color="cyan.400" size="lg" flex={1} accessibilityLabel="Carregando listas" />;
+
+    if (error) {
+      return (
+        <VStack flex={1} justifyContent="center" alignItems="center" px={6}>
+          <Text color="gray.300" textAlign="center" accessibilityLiveRegion="polite">{error}</Text>
+        </VStack>
+      );
+    }
+
+    if (sharedLists.length === 0) {
+      return (
+        <VStack flex={1} justifyContent="center" alignItems="center" px={6} space={2}>
+          <Text color="white" fontSize="md" fontWeight="medium">Nada compartilhado ainda</Text>
+          <Text color="gray.400" textAlign="center">
+            Quando alguém compartilhar uma lista com o seu e-mail, ela aparece aqui.
+          </Text>
+        </VStack>
+      );
+    }
 
     return (
-        <VStack flex={1} p={5} bg="gray.900">
-            <Box flexDirection="row" justifyContent="space-between" alignItems="center">
-                <Title color="white">Listas Compartilhadas</Title>
-                <IconButton
-                    icon={<MaterialCommunityIcons name="arrow-left" size={24} color="white" />}
-                    onPress={handleBack}
-                    _icon={{ color: 'white' }}
-                />
-            </Box>
-            {sharedLists.length > 0 ? (
-                <VStack mt={4}>
-                    {sharedLists.map(item => renderItem({ item }))}
-                </VStack>
-            ) : (
-                <VStack flex={1} justifyContent="center" alignItems="center">
-                    <Text color="white">Nenhuma lista compartilhada encontrada.</Text>
-                </VStack>
-            )}
-        </VStack>
+      <FlatList
+        data={sharedLists}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={{ paddingBottom: 16 }}
+        renderItem={({ item }) => (
+          <ListCard
+            list={item}
+            onPress={() => navigation.navigate('ListScreen', { listId: item.id, listName: item.name })}
+            action={
+              <IconButton
+                onPress={() => confirmLeave(item)}
+                accessibilityLabel={`Sair da lista ${item.name}`}
+                variant="ghost"
+                borderRadius="full"
+                p={3}
+                m={1}
+                _pressed={{ bg: 'gray.700' }}
+                icon={<Icon as={MaterialCommunityIcons} name="exit-to-app" size="md" color="gray.300" />}
+              />
+            }
+          />
+        )}
+      />
     );
+  };
+
+  return (
+    <Screen inTabs>
+      <ScreenHeader title="Compartilhadas" />
+      {body()}
+    </Screen>
+  );
 }

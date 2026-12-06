@@ -1,10 +1,7 @@
-// src/context/AuthContext.js
 import React, { createContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { signInWithEmailAndPassword, onAuthStateChanged } from 'firebase/auth';
 import { auth } from '../services/FirebaseConfig';
-
-
 
 const AuthContext = createContext();
 
@@ -19,26 +16,18 @@ export const AuthProvider = ({ children }) => {
     return () => unsubscribe();
   }, []);
 
+  // Lança o erro do Firebase para a tela de login mostrar a mensagem.
   const login = async (email, password) => {
-    try {
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
-      const token = await user.getIdToken();
-      await AsyncStorage.setItem('userToken', token);
-      setUser(user);
-    } catch (error) {
-      console.error('Login falhou', error);
-    }
+    const { user: signedIn } = await signInWithEmailAndPassword(auth, email.trim(), password);
+    const token = await signedIn.getIdToken();
+    await AsyncStorage.setItem('userToken', token);
+    setUser(signedIn);
   };
 
   const logout = async () => {
-    try {
-      await auth.signOut();
-      await AsyncStorage.removeItem('userToken');
-      setUser(null);
-    } catch (error) {
-      console.error('Logout falhou', error);
-    }
+    await auth.signOut();
+    await AsyncStorage.removeItem('userToken');
+    setUser(null);
   };
 
   return (

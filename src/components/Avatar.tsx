@@ -1,51 +1,15 @@
-import React from "react";
-import { Avatar, Icon, Popover, VStack, Text, Pressable } from "native-base";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { auth } from "../services/FirebaseConfig";
-import { HandleUser } from "../services/Api";
+import React from 'react';
+import { Avatar } from 'native-base';
 
+interface UserAvatarProps {
+  name?: string | null;
+}
 
-const AvatarWithDropdown = () => {
-    const userData = HandleUser();
-
-    // Ao deslogar, o Routes volta para a tela de login automaticamente.
-    const handleLogout = async () => {
-        try {
-            await auth.signOut();
-            console.log("Usuário deslogado");
-        } catch (error) {
-            console.error("Erro ao deslogar:", error);
-        }
-    };
-
-    return (
-        <Popover trigger={(triggerProps) => (
-            <Pressable {...triggerProps}>
-                <Avatar
-                    source={undefined} 
-                    size="2xl"
-                    bg="gray.500"
-                    alignSelf="center"
-                    borderWidth={2}
-                    borderColor="green.500"
-                >
-                    {userData?.nome ? userData.nome.charAt(0).toUpperCase() : "U"}
-                </Avatar>
-            </Pressable>
-        )}>
-            <Popover.Content w="40">
-                <Popover.Arrow />
-                <Popover.Body>
-                    <VStack space={2}>
-                        <Pressable onPress={handleLogout} flexDirection="row" alignItems="center">
-                            <Icon as={MaterialCommunityIcons} name="logout" size="sm" mr={2} />
-                            <Text>Sair</Text>
-                        </Pressable>
-                    </VStack>
-                </Popover.Body>
-            </Popover.Content>
-        </Popover>
-    );
-};
-
-export default AvatarWithDropdown;
+/** Inicial do nome do usuário. Decorativo: o nome aparece ao lado em texto. */
+export default function UserAvatar({ name }: UserAvatarProps) {
+  return (
+    <Avatar size="2xl" bg="gray.700" alignSelf="center" _text={{ color: 'white' }} accessibilityElementsHidden>
+      {name ? name.trim().charAt(0).toUpperCase() : '?'}
+    </Avatar>
+  );
+}
