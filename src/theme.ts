@@ -18,6 +18,7 @@ export const colors = {
   aisleCyan: c['aisle-cyan'],
   aisleCyanStrong: c['aisle-cyan-strong'],
   deficitCoral: c['deficit-coral'],
+  shelfAmber: c['shelf-amber'],
   dangerRed: c['danger-red'],
 } as const;
 

@@ -29,7 +29,7 @@ Orçamento ao vivo e colaboração em tempo real valem o mesmo e formam o produt
 - Contas com e-mail/senha (Firebase Auth); listas e itens no Firestore com sincronização em tempo real.
 - Abas: Minhas Listas, Listas Compartilhadas e Perfil.
 - Listas: criar, renomear, remover, reordenar arrastando, compartilhar por e-mail; cada cartão mostra o progresso (itens marcados / total).
-- Itens: adicionar, renomear, marcar como comprado, informar preço (R$), reordenar arrastando.
+- Itens: adicionar (sugestões ou texto livre), renomear, marcar como comprado, marcar como em falta na loja, informar preço (R$), reordenar arrastando.
 - Saldo: a pessoa informa quanto tem; o app mostra o total dos itens marcados e a diferença, avisando quando fica negativa.
 - Stack: Expo (React Native) com gluestack-ui v5 + NativeWind (Tailwind), React Navigation e react-native-draggable-flatlist. Valores em BRL, interface em português (pt-BR).
 - Em aberto: o app hoje usa um único visual escuro em todas as plataformas; a meta registrada é adaptar às convenções nativas de cada sistema (Material no Android, HIG no iOS), e essa migração ainda não foi feita.

@@ -15,6 +15,7 @@ module.exports = {
     'aisle-cyan': '#22d3ee',
     'aisle-cyan-strong': '#06b6d4',
     'deficit-coral': '#f87171',
+    'shelf-amber': '#fbbf24',
     'danger-red': '#ef4444',
   },
 };

@@ -89,12 +89,18 @@ export default function useList(listId: string) {
     [mutate],
   );
 
-  const addItem = useCallback(
-    (name: string) =>
-      mutate((current) => [
-        ...current,
-        { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`, name, price: null, selected: false },
-      ]),
+  /** Adiciona um ou vários itens numa única gravação. Os ids são gerados fora da receita
+   *  para que uma nova tentativa da transação não duplique nem troque os itens. */
+  const addItems = useCallback(
+    (names: string[]) => {
+      const created: ListItem[] = names.map((name) => ({
+        id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`,
+        name,
+        price: null,
+        selected: false,
+      }));
+      return mutate((current) => [...current, ...created]);
+    },
     [mutate],
   );
 
@@ -123,7 +129,7 @@ export default function useList(listId: string) {
     saveError,
     dismissSaveError: () => setSaveError(null),
     updateItem,
-    addItem,
+    addItems,
     removeItem,
     reorder,
   };

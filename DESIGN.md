@@ -15,6 +15,7 @@ colors:
   aisle-cyan: "#22d3ee"
   aisle-cyan-strong: "#06b6d4"
   deficit-coral: "#f87171"
+  shelf-amber: "#fbbf24"
   danger-red: "#ef4444"
 typography:
   display:
@@ -91,6 +92,9 @@ components:
     backgroundColor: "{colors.cart-shell}"
     textColor: "{colors.muted-label}"
     rounded: "{rounded.lg}"
+  item-row-missing:
+    textColor: "{colors.soft-text}"
+    rounded: "{rounded.lg}"
   item-row-dragging:
     backgroundColor: "{colors.lifted-gray}"
     rounded: "{rounded.lg}"
@@ -157,6 +161,7 @@ Uma base neutra quase preta com dois acentos frios e luminosos, cada um com um p
 ### Tertiary
 - **Coral de Falta** (deficit-coral): o texto "Falta R$ …", mensagens de erro e ações destrutivas em texto ("Remover", "Sair da conta").
 - **Vermelho de Perigo** (danger-red): borda de campo com erro.
+- **Âmbar de Prateleira** (shelf-amber): item em falta na loja. Fundo da linha em 10% de âmbar com borda em 30%, etiqueta "Em falta" e o painel revelado ao deslizar. Só para esse estado.
 
 ### Neutral
 - **Tinta Noturna** (night-ink): fundo de todas as telas e texto sobre os acentos.
@@ -173,6 +178,8 @@ Uma base neutra quase preta com dois acentos frios e luminosos, cada um com um p
 **The Cyan Moves Rule.** Ciano significa "faça algo": adicionar, confirmar, compartilhar, entrar, focar, navegar. Ele nunca representa valores monetários.
 
 **The Dark Ink Rule.** Texto sobre os acentos luminosos (ciano, verde) é sempre Tinta Noturna, nunca branco. Branco sobre esses acentos fica abaixo de 2,5:1.
+
+**The Empty Shelf Rule.** Item em falta é âmbar e continua visível: nunca coral (coral é dinheiro faltando) nem apagado da lista.
 
 **The Quiet Base Rule.** Telas são cinza neutro até que algo tenha significado. Cor sem papel semântico não entra.
 
@@ -245,7 +252,7 @@ Práticos e discretos, com altura confortável para o dedo.
 - **Ícones:** uma só família, MaterialCommunityIcons.
 
 ### Item Row (signature)
-A linha de item é o coração do app. Ela tem checkbox à esquerda (caixa de 24px com raio de 6px e borda Texto Suave, dentro de uma área de 48), nome do item no centro e campo de preço "R$" à direita (Casco do Carrinho, 44px de altura, algarismos tabulares, grava ao terminar a edição). Quando marcada, a caixa fica Verde Comprovante com check em Tinta Noturna, a linha desce para Casco do Carrinho e o nome fica riscado em Rótulo Apagado, sem opacidade. Ao pressionar e segurar, ela pode ser arrastada: fica Cinza Erguido, com contorno ciano de 2px. Tocar no nome abre o modal de edição, onde também se remove o item.
+A linha de item é o coração do app. Ela tem checkbox à esquerda (caixa de 24px com raio de 6px e borda Texto Suave, dentro de uma área de 48), nome do item no centro e campo de preço "R$" à direita (Casco do Carrinho, 44px de altura, algarismos tabulares, grava ao terminar a edição). Quando marcada, a caixa fica Verde Comprovante com check em Tinta Noturna, a linha desce para Casco do Carrinho e o nome fica riscado em Rótulo Apagado, sem opacidade. Ao pressionar e segurar, ela pode ser arrastada: fica Cinza Erguido, com contorno ciano de 2px. Tocar no nome abre o modal de edição, onde também se remove o item. Deslizar para a esquerda revela "Em falta" (âmbar) e, ao passar do limite, marca o item; num item em falta, o mesmo gesto mostra "Voltar". O comando também existe no modal de edição e como ação de acessibilidade. A lista agrupa na ordem: pendentes, "EM FALTA · n" e "NO CARRINHO · n".
 
 ### Balance Bar (signature)
 É o painel fixo no rodapé da lista: um cartão Casco do Carrinho de cantos superiores arredondados (16px), que contém a barra Cinza de Corredor. À esquerda ficam a carteira, a legenda "MEU SALDO", o campo de saldo editável com traço verde e, abaixo (só quando há saldo), "Falta" em coral ou "Sobra" em verde. À direita, a legenda "TOTAL" e o valor em Menta do Saldo.

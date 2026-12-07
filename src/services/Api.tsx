@@ -57,8 +57,11 @@ function sortLists(lists: ShoppingList[]) {
   return [...lists].sort((a, b) => key(a) - key(b));
 }
 
-/** Cria a lista. Lança erro se faltar nome, sessão ou conexão. */
-export async function handleSaveList(listName: string, items: ListItem[]) {
+/** Cria a lista e devolve o id. Lança erro se faltar nome, sessão ou conexão. */
+export async function handleSaveList(
+  listName: string,
+  { items = [], saldo = 0 }: { items?: ListItem[]; saldo?: number } = {},
+): Promise<string> {
   const name = listName.trim();
   if (!name) throw new Error('Dê um nome para a lista.');
 
@@ -70,7 +73,7 @@ export async function handleSaveList(listName: string, items: ListItem[]) {
     id: newListRef.id,
     name,
     items,
-    saldo: 0,
+    saldo,
     // O dono também fica em sharedWith para a lista aparecer na busca por e-mail.
     sharedWith: [user.email.toLowerCase()],
     ownerId: user.uid,
@@ -78,6 +81,7 @@ export async function handleSaveList(listName: string, items: ListItem[]) {
     order: Date.now(),
     createdAt: new Date(),
   });
+  return newListRef.id;
 }
 
 /** Listas das quais o usuário é dono, em tempo real e na ordem que ele definiu. */

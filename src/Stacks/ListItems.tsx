@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { LayoutAnimation, View } from 'react-native';
 import DraggableFlatList, { type RenderItemParams } from 'react-native-draggable-flatlist';
+import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Box } from '../components/ui/box';
-import { HStack } from '../components/ui/hstack';
 import { VStack } from '../components/ui/vstack';
 import { Text } from '../components/ui/text';
 import { Pressable } from '../components/ui/pressable';
@@ -13,95 +13,94 @@ import Screen from '../components/Screen';
 import ScreenHeader from '../components/ScreenHeader';
 import IconAction from '../components/IconAction';
 import AppButton from '../components/AppButton';
-import Price from '../components/Price';
 import Balance from '../components/Balance';
-import Checkbox from '../components/Checkbox';
-import AddItemModal from '../components/ModalItemNovo';
+import ItemRow from '../components/ItemRow';
+import AddItemsModal from '../components/AddItemsModal';
+import EditItemModal from '../components/EditItemModal';
 import useList from '../hooks/useList';
 import { colors } from '../theme';
-import { parsePrice, toCents } from '../utils/money';
+import { toCents } from '../utils/money';
 import type { ListItem, RootStackScreenProps } from '../types';
 
 export default function ListScreen({ route, navigation }: RootStackScreenProps<'ListScreen'>) {
   const { listId, listName } = route.params;
   const insets = useSafeAreaInsets();
-  const { items, loading, missing, loadError, saveError, dismissSaveError, updateItem, addItem, removeItem, reorder } =
+  const { items, loading, missing, loadError, saveError, dismissSaveError, updateItem, addItems, removeItem, reorder } =
     useList(listId);
 
-  const [modalVisible, setModalVisible] = useState(false);
-  const [editingItem, setEditingItem] = useState<{ id: string; name: string } | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<{ id: string; name: string; missing: boolean } | null>(null);
 
   const totalCents = useMemo(
     () => items.filter((item) => item.selected).reduce((acc, item) => acc + toCents(item.price), 0),
     [items],
   );
   const checkedCount = items.filter((item) => item.selected).length;
+  const missingCount = items.filter((item) => item.missing && !item.selected).length;
+  const reduceMotion = useReducedMotion();
 
-  const openNewItem = () => {
+  // Ordem de leitura no mercado: o que falta pegar, o que não tinha na loja, o que já está no carrinho.
+  const displayItems = useMemo(() => {
+    const pending = items.filter((item) => !item.selected && !item.missing);
+    const missing = items.filter((item) => !item.selected && item.missing);
+    const inCart = items.filter((item) => item.selected);
+    return [...pending, ...missing, ...inCart];
+  }, [items]);
+  const firstMissingId = displayItems.find((item) => item.missing && !item.selected)?.id;
+  const firstCheckedId = displayItems.find((item) => item.selected)?.id;
+
+  const animateRegroup = () => {
+    if (!reduceMotion) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+  };
+
+  // Achou o item depois de marcar em falta: entra no carrinho e deixa de estar em falta.
+  const toggleItem = (id: string, selected: boolean) => {
+    animateRegroup();
+    updateItem(id, selected ? { selected, missing: false } : { selected });
+  };
+
+  const toggleMissing = (id: string, missing: boolean) => {
+    animateRegroup();
+    updateItem(id, missing ? { missing, selected: false } : { missing });
+  };
+
+  const openNewItem = () => setAddOpen(true);
+
+  const openEditItem = (item: ListItem) =>
+    setEditingItem({ id: item.id, name: item.name, missing: !!item.missing && !item.selected });
+
+  const handleRenameItem = (id: string, name: string) => {
+    updateItem(id, { name });
     setEditingItem(null);
-    setModalVisible(true);
-  };
-
-  const openEditItem = (item: ListItem) => {
-    setEditingItem({ id: item.id, name: item.name });
-    setModalVisible(true);
-  };
-
-  const closeModal = () => {
-    setModalVisible(false);
-    setEditingItem(null);
-  };
-
-  const handleSaveItem = (name: string) => {
-    if (editingItem) updateItem(editingItem.id, { name });
-    else addItem(name);
-    closeModal();
   };
 
   const handleRemoveItem = (id: string) => {
     removeItem(id);
-    closeModal();
+    setEditingItem(null);
   };
 
+  const groupHeader = (label: string, count: number, isFirstRow: boolean) => (
+    <Text accessibilityRole="header" className={`mb-2 text-xs font-bold text-muted-label ${isFirstRow ? '' : 'mt-4'}`}>
+      {label} · {count}
+    </Text>
+  );
+
   const renderItem = ({ item, drag, isActive }: RenderItemParams<ListItem>) => {
-    const checked = !!item.selected;
+    const isFirstRow = item.id === displayItems[0]?.id;
     return (
-      <HStack
-        className={`mb-2 items-center rounded-lg py-1 pl-1 pr-2 ${
-          isActive ? 'border-2 border-aisle-cyan bg-lifted-gray' : checked ? 'bg-cart-shell' : 'bg-aisle-gray'
-        }`}
-      >
-        <Checkbox
-          checked={checked}
-          onChange={(value) => updateItem(item.id, { selected: value })}
-          label={item.name}
+      <View>
+        {item.id === firstMissingId && groupHeader('EM FALTA', missingCount, isFirstRow)}
+        {item.id === firstCheckedId && groupHeader('NO CARRINHO', checkedCount, isFirstRow)}
+        <ItemRow
+          item={item}
+          isActive={isActive}
+          drag={drag}
+          onToggle={(value) => toggleItem(item.id, value)}
+          onToggleMissing={(value) => toggleMissing(item.id, value)}
+          onEdit={() => openEditItem(item)}
+          onPrice={(price) => updateItem(item.id, { price })}
         />
-
-        <Pressable
-          onPress={() => openEditItem(item)}
-          onLongPress={drag}
-          delayLongPress={200}
-          disabled={isActive}
-          accessibilityRole="button"
-          accessibilityLabel={`Editar ${item.name}`}
-          accessibilityHint="Toque e segure para mudar a ordem"
-          className="min-h-12 flex-1 justify-center px-1"
-        >
-          <Text
-            numberOfLines={2}
-            className={`text-base ${checked ? 'text-muted-label line-through' : 'text-paper-white'}`}
-          >
-            {item.name}
-          </Text>
-        </Pressable>
-
-        <Price
-          value={parsePrice(item.price)}
-          label={`Preço de ${item.name}`}
-          muted={checked}
-          onCommit={(price) => updateItem(item.id, { price })}
-        />
-      </HStack>
+      </View>
     );
   };
 
@@ -140,7 +139,7 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
 
     return (
       <DraggableFlatList
-        data={items}
+        data={displayItems}
         keyExtractor={(item) => `item-${item.id}`}
         renderItem={renderItem}
         onDragEnd={({ data }) => reorder(data.map((item) => item.id))}
@@ -172,6 +171,7 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
         {items.length > 0 && (
           <Text className="-mt-3 mb-3 text-xs text-muted-label" accessibilityLiveRegion="polite">
             {checkedCount} de {items.length} itens no carrinho
+            {missingCount > 0 ? ` · ${missingCount} em falta` : ''}
           </Text>
         )}
       </Box>
@@ -189,16 +189,27 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
 
       <View style={{ flex: 1 }}>{body()}</View>
 
-      <Box className="w-full rounded-t-2xl bg-cart-shell px-5 pt-5" style={{ paddingBottom: 20 + insets.bottom }}>
-        <Balance totalCents={totalCents} listId={listId} />
+      <Box className="w-full rounded-t-2xl bg-cart-shell px-5 pt-4" style={{ paddingBottom: 16 + insets.bottom }}>
+        <Balance totalCents={totalCents} listId={listId} ready={!loading} />
       </Box>
 
-      <AddItemModal
-        isOpen={modalVisible}
-        onClose={closeModal}
-        onSave={handleSaveItem}
+      <AddItemsModal
+        isOpen={addOpen}
+        onClose={() => setAddOpen(false)}
+        items={items}
+        onAdd={addItems}
+        onRemove={removeItem}
+      />
+
+      <EditItemModal
+        item={editingItem}
+        onClose={() => setEditingItem(null)}
+        onRename={handleRenameItem}
         onRemove={handleRemoveItem}
-        initialData={editingItem}
+        onToggleMissing={(id, value) => {
+          toggleMissing(id, value);
+          setEditingItem(null);
+        }}
       />
     </Screen>
   );

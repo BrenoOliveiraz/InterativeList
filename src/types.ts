@@ -4,6 +4,8 @@ export interface ListItem {
   id: string;
   name: string;
   selected?: boolean;
+  /** Não encontrado na loja. Fica visível para a casa, fora do carrinho e do total. */
+  missing?: boolean;
   price?: string | number | null;
   originalIndex?: number;
 }

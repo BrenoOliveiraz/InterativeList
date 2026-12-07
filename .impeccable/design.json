@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T23:15:54.856Z",
+  "generatedAt": "2026-12-07T00:17:47.800Z",
   "title": "Design System: InterativeList",
   "extensions": {
     "colorMeta": {
@@ -163,6 +163,21 @@
         "role": "tertiary",
         "displayName": "Vermelho de Perigo",
         "canonical": "#ef4444"
+      },
+      "shelf-amber": {
+        "role": "tertiary",
+        "displayName": "Âmbar de Prateleira",
+        "canonical": "#fbbf24",
+        "tonalRamp": [
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#f59e0b",
+          "#fbbf24",
+          "#fcd34d",
+          "#fef3c7"
+        ]
       }
     },
     "typographyMeta": {
@@ -295,6 +310,11 @@
       {
         "name": "The Dark Ink Rule",
         "body": "Texto sobre os acentos luminosos (ciano, verde) é sempre Tinta Noturna, nunca branco. Branco sobre esses acentos fica abaixo de 2,5:1.",
+        "section": "colors"
+      },
+      {
+        "name": "The Empty Shelf Rule",
+        "body": "Item em falta é âmbar e continua visível: nunca coral (coral é dinheiro faltando) nem apagado da lista.",
         "section": "colors"
       },
       {
