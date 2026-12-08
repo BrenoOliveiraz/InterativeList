@@ -179,8 +179,7 @@ Uma base neutra quase preta com acentos luminosos, cada um com um papel semânti
 **The Money Is Green Rule.** Verde significa dinheiro ou "já peguei". Ele não deve ser usado em ações nem em botões.
 
 **The Warm Button Rule.** O gradiente laranja → vermelho significa "a ação principal desta tela": adicionar, confirmar, compartilhar, entrar. Existe só no botão principal e no "+" de adicionar item, nunca em texto, ícone solto ou valor monetário, para não ser confundido com o Coral de Falta.
-
-**The Cyan Moves Rule.** Ciano marca foco e navegação: aba ativa, links, borda de campo focado. Ele nunca representa valores monetários.
+**The Cyan Moves Rule.** Ciano marca foco e navegação: aba ativa, links, borda de campo focado (não títulos: o nome da lista é Branco Papel, 28 px extra-negrito). Ele nunca representa valores monetários.
 
 **The Dark Ink Rule.** Texto sobre os acentos luminosos (ciano, verde) é sempre Tinta Noturna, nunca branco. Branco sobre esses acentos fica abaixo de 2,5:1.
 

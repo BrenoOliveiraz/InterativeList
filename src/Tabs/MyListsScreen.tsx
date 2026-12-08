@@ -1,7 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { type ComponentProps, useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import DraggableFlatList, { type RenderItemParams } from 'react-native-draggable-flatlist';
+import ReorderableList, {
+  type ReorderableListRenderItem,
+  useIsActive,
+  useReorderableDrag,
+} from 'react-native-reorderable-list';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { Box } from '../components/ui/box';
@@ -15,9 +19,17 @@ import ListCard from '../components/ListCard';
 import IconAction from '../components/IconAction';
 import AppButton from '../components/AppButton';
 import { fetchUserLists, handleRemoveList, handleUpdateListOrder } from '../services/Api';
+import useReorderableData from '../hooks/useReorderableData';
 import { colors } from '../theme';
 import { dataErrorMessage } from '../utils/errors';
 import type { ShoppingList } from '../types';
+
+/** Card dentro da lista reordenável: pega o arraste e o estado ativo da célula. */
+function ReorderableListCard(props: Omit<ComponentProps<typeof ListCard>, 'onLongPress' | 'isActive'>) {
+  const drag = useReorderableDrag();
+  const isActive = useIsActive();
+  return <ListCard {...props} onLongPress={drag} isActive={isActive} />;
+}
 
 export default function MyListsScreen() {
   const navigation = useNavigation();
@@ -42,16 +54,17 @@ export default function MyListsScreen() {
     return unsubscribe;
   }, []);
 
-  const handleDragEnd = async ({ data }: { data: ShoppingList[] }) => {
+  const saveOrder = async (next: ShoppingList[]) => {
     const previous = userLists;
-    setUserLists(data);
+    setUserLists(next);
     try {
-      await handleUpdateListOrder(data);
+      await handleUpdateListOrder(next);
     } catch (e) {
       setUserLists(previous);
       Alert.alert('Não foi possível salvar a ordem', dataErrorMessage(e));
     }
   };
+  const { data, listProps } = useReorderableData(userLists, saveOrder);
 
   const confirmRemove = (list: ShoppingList) => {
     Alert.alert('Remover lista?', `"${list.name}" será apagada para todos que têm acesso. Não dá para desfazer.`, [
@@ -65,12 +78,15 @@ export default function MyListsScreen() {
     ]);
   };
 
-  const renderItem = ({ item, drag, isActive }: RenderItemParams<ShoppingList>) => (
-    <ListCard
+  const renderItem: ReorderableListRenderItem<ShoppingList> = ({ item }) => (
+    <ReorderableListCard
       list={item}
-      isActive={isActive}
-      onLongPress={drag}
-      onPress={() => navigation.navigate('ListScreen', { listId: item.id, listName: item.name })}
+      onPress={() =>
+        navigation.navigate('ListScreen', {
+          listId: item.id,
+          listName: item.name,
+        })
+      }
       action={
         <Menu
           placement="bottom right"
@@ -119,7 +135,9 @@ export default function MyListsScreen() {
     if (error) {
       return (
         <VStack className="flex-1 items-center justify-center px-6">
-          <Text className="text-center text-soft-text" accessibilityLiveRegion="polite">{error}</Text>
+          <Text className="text-center text-soft-text" accessibilityLiveRegion="polite">
+            {error}
+          </Text>
         </VStack>
       );
     }
@@ -136,12 +154,11 @@ export default function MyListsScreen() {
     }
 
     return (
-      <DraggableFlatList
-        data={userLists}
+      <ReorderableList
+        data={data}
         renderItem={renderItem}
         keyExtractor={(item) => item.id}
-        onDragEnd={handleDragEnd}
-        activationDistance={20}
+        {...listProps}
         contentContainerStyle={{ paddingBottom: 16 }}
       />
     );

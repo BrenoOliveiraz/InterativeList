@@ -1,8 +1,8 @@
-import React, { type ReactNode } from 'react';
+import React, { type ReactNode, useEffect, useState } from 'react';
+import { Pressable } from 'react-native';
 import { HStack } from './ui/hstack';
 import { VStack } from './ui/vstack';
 import { Text } from './ui/text';
-import { Pressable } from './ui/pressable';
 import { Progress, ProgressFilledTrack } from './ui/progress';
 import type { ShoppingList } from '../types';
 
@@ -23,21 +23,37 @@ export default function ListCard({ list, onPress, onLongPress, isActive = false,
 
   const summary = total === 0 ? 'lista vazia' : `${checked} de ${total} itens comprados`;
 
+  // Estado de toque próprio: quando o toque longo vira arrasto, o gesto da lista assume
+  // e o "soltar" pode não chegar ao Pressable. Zerar ao começar o arrasto evita que o card
+  // continue destacado depois de solto.
+  const [pressed, setPressed] = useState(false);
+  useEffect(() => {
+    if (isActive) setPressed(false);
+  }, [isActive]);
+
+  const surface = isActive
+    ? 'border-aisle-cyan bg-aisle-gray'
+    : pressed
+      ? 'border-transparent bg-aisle-gray'
+      : 'border-transparent bg-cart-shell';
+
   return (
-    <HStack
-      className={`mb-3 items-start rounded-2xl ${
-        isActive ? 'border-2 border-aisle-cyan bg-aisle-gray' : 'bg-cart-shell'
-      }`}
-    >
+    <HStack className={`mb-3 items-start rounded-2xl border-2 ${surface}`}>
       <Pressable
         onPress={onPress}
         onLongPress={onLongPress}
-        delayLongPress={200}
-        disabled={isActive}
+        delayLongPress={250}
+        onPressIn={() => setPressed(true)}
+        onPressOut={() => setPressed(false)}
         accessibilityRole="button"
         accessibilityLabel={`${list.name}, ${summary}`}
         accessibilityHint={onLongPress ? 'Toque e segure para mudar a ordem' : undefined}
-        className={`flex-1 rounded-2xl p-4 ${action ? 'pr-0' : ''} data-[active=true]:bg-aisle-gray`}
+        style={{
+          flex: 1,
+          borderRadius: 16,
+          padding: 14,
+          paddingRight: action ? 0 : 14,
+        }}
       >
         <VStack className="gap-3">
           <Text numberOfLines={2} className="text-lg font-medium text-paper-white">

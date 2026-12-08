@@ -46,7 +46,7 @@ export default function ItemRow({
   const missing = !!item.missing;
 
   const rowClass = isActive
-    ? 'border-2 border-aisle-cyan bg-lifted-gray'
+    ? 'border border-aisle-cyan bg-lifted-gray'
     : missing
       ? 'border border-shelf-amber/30 bg-shelf-amber/10'
       : checked
@@ -67,8 +67,7 @@ export default function ItemRow({
         <Pressable
           onPress={onEdit}
           onLongPress={drag}
-          delayLongPress={200}
-          disabled={isActive}
+          delayLongPress={250}
           accessibilityRole="button"
           accessibilityLabel={`Editar ${item.name}${missing ? ', em falta' : ''}`}
           accessibilityHint="Toque e segure para mudar a ordem. Deslize para a esquerda para marcar em falta"
@@ -107,7 +106,6 @@ export default function ItemRow({
         ) : item.photoUrl ? (
           <Pressable
             onPress={onOpenPhoto}
-            disabled={isActive}
             accessibilityRole="imagebutton"
             accessibilityLabel={`Ver foto de ${item.name}`}
             className="h-12 w-12 items-center justify-center rounded-md data-[active=true]:opacity-70"
@@ -121,7 +119,6 @@ export default function ItemRow({
         ) : (
           <Pressable
             onPress={onTakePhoto}
-            disabled={isActive}
             accessibilityRole="button"
             accessibilityLabel={`Tirar foto de ${item.name}`}
             className="h-12 w-12 items-center justify-center rounded-full data-[active=true]:bg-cart-shell"

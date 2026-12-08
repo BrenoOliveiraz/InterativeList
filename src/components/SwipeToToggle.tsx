@@ -2,6 +2,7 @@ import React, { type ReactNode, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
+  Easing,
   Extrapolation,
   interpolate,
   useAnimatedReaction,
@@ -17,6 +18,8 @@ import { colors } from '../theme';
 /** Distância (px) a partir da qual soltar o dedo confirma a ação. */
 const COMMIT_AT = 96;
 const MAX_DRAG = 140;
+/** Volta da linha ao soltar: desacelera no fim em vez de parar seco. */
+const SETTLE = { duration: 280, easing: Easing.out(Easing.cubic) };
 
 interface SwipeToToggleProps {
   children: ReactNode;
@@ -30,8 +33,8 @@ interface SwipeToToggleProps {
 
 /**
  * Deslizar para a esquerda e soltar depois do limite dispara a ação.
- * Feito com a mesma API de gestos da react-native-draggable-flatlist, para os dois
- * conviverem: só ativa após 16 px na horizontal e desiste se o dedo for na vertical
+ * Feito com a mesma API de gestos da lista reordenável, para os dois
+ * conviverem: só ativa após 10 px na horizontal e desiste se o dedo for na vertical
  * (rolagem) — o arrastar para reordenar continua no toque longo.
  */
 export default function SwipeToToggle({ children, enabled, undo, label, undoLabel, onCommit }: SwipeToToggleProps) {
@@ -47,18 +50,20 @@ export default function SwipeToToggle({ children, enabled, undo, label, undoLabe
 
   const pan = Gesture.Pan()
     .enabled(enabled)
-    .activeOffsetX([-16, 16])
-    .failOffsetY([-12, 12])
+    // Ativa cedo na horizontal e tolera o tremor vertical natural do dedo; antes desistia
+    // com 12 px, o que no aparelho fazia o gesto falhar com frequência.
+    .activeOffsetX([-10, 10])
+    .failOffsetY([-24, 24])
     .onUpdate((event) => {
       translateX.value = Math.max(-MAX_DRAG, Math.min(0, event.translationX));
     })
     .onEnd(() => {
       const commit = translateX.value <= -COMMIT_AT;
-      translateX.value = withTiming(0, { duration: 220 });
+      translateX.value = withTiming(0, SETTLE);
       if (commit) scheduleOnRN(onCommit);
     })
     .onFinalize(() => {
-      if (translateX.value !== 0) translateX.value = withTiming(0, { duration: 220 });
+      if (translateX.value !== 0) translateX.value = withTiming(0, SETTLE);
     });
 
   const rowStyle = useAnimatedStyle(() => ({ transform: [{ translateX: translateX.value }] }));

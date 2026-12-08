@@ -1,7 +1,10 @@
-import React, { useMemo, useState } from 'react';
-import { LayoutAnimation, View } from 'react-native';
-import DraggableFlatList, { type RenderItemParams } from 'react-native-draggable-flatlist';
-import { useReducedMotion } from 'react-native-reanimated';
+import React, { type ComponentProps, useMemo, useState } from 'react';
+import { View } from 'react-native';
+import ReorderableList, {
+  type ReorderableListRenderItem,
+  useIsActive,
+  useReorderableDrag,
+} from 'react-native-reorderable-list';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Box } from '../components/ui/box';
@@ -20,10 +23,18 @@ import EditItemModal from '../components/EditItemModal';
 import PhotoViewer from '../components/PhotoViewer';
 import useList from '../hooks/useList';
 import useItemPhoto from '../hooks/useItemPhoto';
+import useReorderableData from '../hooks/useReorderableData';
 import { removeItemPhoto } from '../services/supabase';
 import { colors } from '../theme';
 import { toCents } from '../utils/money';
 import type { ListItem, RootStackScreenProps } from '../types';
+
+/** Linha dentro da lista reordenável: pega o arraste e o estado ativo da célula. */
+function ReorderableItemRow(props: Omit<ComponentProps<typeof ItemRow>, 'drag' | 'isActive'>) {
+  const drag = useReorderableDrag();
+  const isActive = useIsActive();
+  return <ItemRow {...props} drag={drag} isActive={isActive} />;
+}
 
 export default function ListScreen({ route, navigation }: RootStackScreenProps<'ListScreen'>) {
   const { listId, listName } = route.params;
@@ -32,7 +43,11 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
     useList(listId);
 
   const [addOpen, setAddOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState<{ id: string; name: string; missing: boolean } | null>(null);
+  const [editingItem, setEditingItem] = useState<{
+    id: string;
+    name: string;
+    missing: boolean;
+  } | null>(null);
   const { uploadingId, takePhoto, removePhoto } = useItemPhoto(listId, updateItem);
   const [viewingPhotoId, setViewingPhotoId] = useState<string | null>(null);
   const viewingItem = items.find((item) => item.id === viewingPhotoId) ?? null;
@@ -43,7 +58,6 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
   );
   const checkedCount = items.filter((item) => item.selected).length;
   const missingCount = items.filter((item) => item.missing && !item.selected).length;
-  const reduceMotion = useReducedMotion();
 
   // Ordem de leitura no mercado: o que falta pegar, o que não tinha na loja, o que já está no carrinho.
   const displayItems = useMemo(() => {
@@ -55,25 +69,23 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
   const firstMissingId = displayItems.find((item) => item.missing && !item.selected)?.id;
   const firstCheckedId = displayItems.find((item) => item.selected)?.id;
 
-  const animateRegroup = () => {
-    if (!reduceMotion) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-  };
+  const { data, listProps } = useReorderableData(displayItems, (next) => reorder(next.map((item) => item.id)));
 
   // Achou o item depois de marcar em falta: entra no carrinho e deixa de estar em falta.
-  const toggleItem = (id: string, selected: boolean) => {
-    animateRegroup();
+  const toggleItem = (id: string, selected: boolean) =>
     updateItem(id, selected ? { selected, missing: false } : { selected });
-  };
 
-  const toggleMissing = (id: string, missing: boolean) => {
-    animateRegroup();
+  const toggleMissing = (id: string, missing: boolean) =>
     updateItem(id, missing ? { missing, selected: false } : { missing });
-  };
 
   const openNewItem = () => setAddOpen(true);
 
   const openEditItem = (item: ListItem) =>
-    setEditingItem({ id: item.id, name: item.name, missing: !!item.missing && !item.selected });
+    setEditingItem({
+      id: item.id,
+      name: item.name,
+      missing: !!item.missing && !item.selected,
+    });
 
   const handleRenameItem = (id: string, name: string) => {
     updateItem(id, { name });
@@ -92,16 +104,14 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
     </Text>
   );
 
-  const renderItem = ({ item, drag, isActive }: RenderItemParams<ListItem>) => {
-    const isFirstRow = item.id === displayItems[0]?.id;
+  const renderItem: ReorderableListRenderItem<ListItem> = ({ item }) => {
+    const isFirstRow = item.id === data[0]?.id;
     return (
       <View>
         {item.id === firstMissingId && groupHeader('EM FALTA', missingCount, isFirstRow)}
         {item.id === firstCheckedId && groupHeader('NO CARRINHO', checkedCount, isFirstRow)}
-        <ItemRow
+        <ReorderableItemRow
           item={item}
-          isActive={isActive}
-          drag={drag}
           onToggle={(value) => toggleItem(item.id, value)}
           onToggleMissing={(value) => toggleMissing(item.id, value)}
           onEdit={() => openEditItem(item)}
@@ -148,12 +158,11 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
     }
 
     return (
-      <DraggableFlatList
-        data={displayItems}
+      <ReorderableList
+        data={data}
         keyExtractor={(item) => `item-${item.id}`}
         renderItem={renderItem}
-        onDragEnd={({ data }) => reorder(data.map((item) => item.id))}
-        activationDistance={20}
+        {...listProps}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20 }}
       />
@@ -165,7 +174,7 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
       <Box className="px-5">
         <ScreenHeader
           title={listName}
-          titleClassName="text-aisle-cyan"
+          titleClassName="text-[28px] leading-9 font-extrabold"
           onBack={() => navigation.goBack()}
           right={
             <IconAction
