@@ -1,0 +1,65 @@
+rules_version = '2';
+
+// Regras de segurança do InterativeList.
+// Publique no console do Firebase (Firestore Database > Regras) ou com `firebase deploy --only firestore:rules`.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // E-mail da conta em minúsculas (o app grava sharedWith sempre em minúsculas).
+    // Visitantes (conta anônima) não têm e-mail.
+    function myEmail() {
+      return request.auth.token.email != null ? request.auth.token.email.lower() : '';
+    }
+
+    // Perfil: cada pessoa só lê e grava o próprio documento.
+    match /users/{userId} {
+      allow read, write: if signedIn() && request.auth.uid == userId;
+    }
+
+    match /lists/{listId} {
+      function isOwner() {
+        return signedIn() && resource.data.ownerId == request.auth.uid;
+      }
+
+      function isMember() {
+        return signedIn() && myEmail() != '' && myEmail() in resource.data.sharedWith;
+      }
+
+      function changed() {
+        return request.resource.data.diff(resource.data).affectedKeys();
+      }
+
+      // Quem recebeu a lista só mexe nos itens e no saldo.
+      function memberEdit() {
+        return changed().hasOnly(['items', 'saldo']);
+      }
+
+      // Sair da lista: só pode tirar o próprio e-mail de sharedWith.
+      function memberLeaves() {
+        return changed().hasOnly(['sharedWith'])
+          && request.resource.data.sharedWith.toSet()
+             == resource.data.sharedWith.toSet().difference([myEmail()].toSet());
+      }
+
+      allow read: if isOwner() || isMember();
+
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.items is list
+        && request.resource.data.sharedWith is list;
+
+      // O dono altera tudo, menos quem é o dono.
+      allow update: if (isOwner() && request.resource.data.ownerId == resource.data.ownerId)
+        || (isMember() && (memberEdit() || memberLeaves()));
+
+      allow delete: if isOwner();
+    }
+  }
+}

@@ -14,6 +14,8 @@ colors:
   balance-mint: "#86efac"
   aisle-cyan: "#22d3ee"
   aisle-cyan-strong: "#06b6d4"
+  offer-orange: "#f26b3a"
+  tag-red: "#e8364f"
   deficit-coral: "#f87171"
   shelf-amber: "#fbbf24"
   danger-red: "#ef4444"
@@ -60,16 +62,16 @@ spacing:
   "12": "48px"
 components:
   button-primary:
-    backgroundColor: "{colors.aisle-cyan}"
-    textColor: "{colors.night-ink}"
+    backgroundColor: "linear-gradient(180deg, {colors.offer-orange}, {colors.tag-red})"
+    textColor: "{colors.paper-white}"
     typography: "{typography.body}"
     rounded: "{rounded.2xl}"
     height: "48px"
   button-primary-pressed:
-    backgroundColor: "{colors.aisle-cyan-strong}"
+    opacity: 0.8
   button-form:
-    backgroundColor: "{colors.aisle-cyan}"
-    textColor: "{colors.night-ink}"
+    backgroundColor: "linear-gradient(180deg, {colors.offer-orange}, {colors.tag-red})"
+    textColor: "{colors.paper-white}"
     rounded: "{rounded.xl}"
     height: "48px"
   button-outline:
@@ -147,7 +149,7 @@ A interface é feita com gluestack-ui v5 e NativeWind (Tailwind). As cores vivem
 
 ## Colors
 
-Uma base neutra quase preta com dois acentos frios e luminosos, cada um com um papel semântico próprio.
+Uma base neutra quase preta com acentos luminosos, cada um com um papel semântico próprio: verde para dinheiro, ciano para foco e navegação, e um gradiente quente laranja → vermelho só no botão principal.
 
 ### Primary
 - **Verde Comprovante** (receipt-green): dinheiro e conclusão. É a cor do checkbox marcado, do traço do campo de saldo e da barra de progresso em 100%. Nunca é cor de botão.
@@ -155,8 +157,9 @@ Uma base neutra quase preta com dois acentos frios e luminosos, cada um com um p
 - **Verde Sobra** (surplus-green): o texto "Sobra R$ …" quando o saldo cobre o total, e o ícone de confirmação nos avisos.
 
 ### Secondary
-- **Ciano de Corredor** (aisle-cyan): ações, foco e navegação. É o fundo de todo botão principal ("Nova Lista", "Entrar", "Criar conta", "Salvar lista", "Compartilhar", "Adicionar"), sempre com texto Tinta Noturna. Também marca o título da lista aberta, o "+" de adicionar item, a aba ativa, links, a borda de foco dos campos, o progresso incompleto e o contorno do item sendo arrastado.
-- **Ciano Forte** (aisle-cyan-strong): estado pressionado dos botões ciano.
+- **Laranja de Oferta → Vermelho de Etiqueta** (offer-orange → tag-red): o gradiente vertical, laranja em cima e vermelho embaixo, que preenche todo botão principal ("Nova Lista", "Entrar", "Criar conta", "Salvar lista", "Compartilhar", "Adicionar") e o círculo "+" de adicionar item no cabeçalho da lista (`IconAction variant="primary"`), sempre com texto ou ícone Branco Papel. Os tons são mais fechados que um salmão claro para o texto branco manter pelo menos 3:1 em todo o botão. Só existe como fundo de botão principal.
+- **Ciano de Corredor** (aisle-cyan): foco e navegação. Marca o título da lista aberta, a aba ativa, links, a borda de foco dos campos, o progresso incompleto e o contorno do item sendo arrastado.
+- **Ciano Forte** (aisle-cyan-strong): reservado para estados pressionados em ciano.
 
 ### Tertiary
 - **Coral de Falta** (deficit-coral): o texto "Falta R$ …", mensagens de erro e ações destrutivas em texto ("Remover", "Sair da conta").
@@ -175,7 +178,9 @@ Uma base neutra quase preta com dois acentos frios e luminosos, cada um com um p
 ### Named Rules
 **The Money Is Green Rule.** Verde significa dinheiro ou "já peguei". Ele não deve ser usado em ações nem em botões.
 
-**The Cyan Moves Rule.** Ciano significa "faça algo": adicionar, confirmar, compartilhar, entrar, focar, navegar. Ele nunca representa valores monetários.
+**The Warm Button Rule.** O gradiente laranja → vermelho significa "a ação principal desta tela": adicionar, confirmar, compartilhar, entrar. Existe só no botão principal e no "+" de adicionar item, nunca em texto, ícone solto ou valor monetário, para não ser confundido com o Coral de Falta.
+
+**The Cyan Moves Rule.** Ciano marca foco e navegação: aba ativa, links, borda de campo focado. Ele nunca representa valores monetários.
 
 **The Dark Ink Rule.** Texto sobre os acentos luminosos (ciano, verde) é sempre Tinta Noturna, nunca branco. Branco sobre esses acentos fica abaixo de 2,5:1.
 
@@ -228,10 +233,10 @@ As formas são suaves e arredondadas, com raio maior quanto maior a superfície.
 ### Buttons
 Práticos e discretos, com altura confortável para o dedo.
 - **Shape:** raio grande (16px) no botão de rodapé, médio (12px) em formulários.
-- **Primary:** Ciano de Corredor com texto Tinta Noturna em negrito, altura de 48px e largura total ("Nova Lista", "Entrar", "Salvar lista", "Compartilhar"). Em carregamento, mantém a cor e mostra o verbo no gerúndio ("Entrando…").
-- **Confirm (modal):** o mesmo ciano, alinhado à direita junto de um botão fantasma "Cancelar" em cinza. Na edição, "Remover" em Coral de Falta fica à esquerda.
+- **Primary:** gradiente vertical Laranja de Oferta → Vermelho de Etiqueta com texto e ícone Branco Papel em negrito, altura de 48px e largura total ("Nova Lista", "Entrar", "Salvar lista", "Compartilhar"). Em carregamento, mantém o gradiente e mostra o verbo no gerúndio ("Entrando…") com spinner branco.
+- **Confirm (modal):** o mesmo gradiente, alinhado à direita junto de um botão fantasma "Cancelar" em cinza. Na edição, "Remover" em Coral de Falta fica à esquerda.
 - **Outline:** borda Cinza Erguido e texto branco ("Alterar senha"); a versão destrutiva usa borda e texto Coral de Falta ("Sair da conta").
-- **Pressed:** o fundo escurece um degrau da mesma cor. Não há outras transições.
+- **Pressed:** o fundo escurece um degrau da mesma cor (no primário, o gradiente cai para 80% de opacidade sobre o fundo escuro). Não há outras transições.
 - **Ghost / Icon:** ícones de 24px sem fundo, com área de toque de 48 e `accessibilityLabel` obrigatório. Ao pressionar, ganham o fundo Casco do Carrinho.
 
 ### Cards / Containers

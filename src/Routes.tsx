@@ -6,9 +6,11 @@ import ShareListScreen from './Stacks/ShareScreen';
 import AddList from './Stacks/addList';
 import AuthContext from './contexts/AuthContext';
 import ListScreen from './Stacks/ListItems';
-import InitialScreen from './Stacks/InitialScreen';
+import Welcome from './Stacks/Welcome';
 import Login from './Stacks/login';
 import FormRegister from './Stacks/register';
+import { Center } from './components/ui/center';
+import { Spinner } from './components/ui/spinner';
 import { colors } from './theme';
 import type { RootStackParamList } from './types';
 
@@ -28,21 +30,37 @@ const navigationTheme: Theme = {
 };
 
 export default function Routes() {
-  const { user } = useContext(AuthContext);
+  const { user, initializing } = useContext(AuthContext);
+
+  // Enquanto o Firebase restaura a sessão, não mostra as boas-vindas para quem já entrou.
+  if (initializing) {
+    return (
+      <Center className="flex-1 bg-night-ink">
+        <Spinner color={colors.aisleCyan} accessibilityLabel="Carregando" />
+      </Center>
+    );
+  }
 
   return (
     <NavigationContainer theme={navigationTheme}>
-      <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.nightInk } }}>
+      <Stack.Navigator
+        // Trocar de conta remonta as telas, para nenhuma ficar presa aos dados da sessão anterior.
+        key={user?.uid ?? 'signed-out'}
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.nightInk } }}
+      >
         {user ? (
           <>
             <Stack.Screen name="Tabs" component={Tabs} />
             <Stack.Screen name="ShareListScreen" component={ShareListScreen} />
             <Stack.Screen name="AddList" component={AddList} />
             <Stack.Screen name="ListScreen" component={ListScreen} />
+            {/* Visitante criando conta ou entrando numa conta existente */}
+            <Stack.Screen name="FormRegister" component={FormRegister} />
+            <Stack.Screen name="Login" component={Login} />
           </>
         ) : (
           <>
-            <Stack.Screen name="InitialScreen" component={InitialScreen} />
+            <Stack.Screen name="Welcome" component={Welcome} />
             <Stack.Screen name="Login" component={Login} />
             <Stack.Screen name="FormRegister" component={FormRegister} />
           </>

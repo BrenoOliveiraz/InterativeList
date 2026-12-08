@@ -7,6 +7,10 @@ export interface ListItem {
   /** Não encontrado na loja. Fica visível para a casa, fora do carrinho e do total. */
   missing?: boolean;
   price?: string | number | null;
+  /** URL pública da foto do item no bucket "Produtos" do Supabase. */
+  photoUrl?: string | null;
+  /** Caminho da foto dentro do bucket, para apagar quando for trocada. */
+  photoPath?: string | null;
   originalIndex?: number;
 }
 
@@ -26,7 +30,7 @@ export type RootStackParamList = {
   ShareListScreen: { listId: string };
   AddList: undefined;
   ListScreen: { listId: string; listName: string };
-  InitialScreen: undefined;
+  Welcome: undefined;
   Login: undefined;
   FormRegister: undefined;
 };

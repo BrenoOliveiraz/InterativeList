@@ -1,11 +1,13 @@
-import React, { useContext, useState } from 'react';
-import { Alert, ScrollView } from 'react-native';
+import React, { useContext, useRef, useState } from 'react';
+import { Alert, ScrollView, type TextInput } from 'react-native';
 
 import { HStack } from '../components/ui/hstack';
 import { Text } from '../components/ui/text';
 import { Pressable } from '../components/ui/pressable';
 import Screen from '../components/Screen';
+import ScreenHeader from '../components/ScreenHeader';
 import TextField from '../components/TextField';
+import PasswordField from '../components/PasswordField';
 import AppButton from '../components/AppButton';
 import AuthContext from '../contexts/AuthContext';
 import { requestPasswordReset } from '../services/Api';
@@ -13,14 +15,28 @@ import { authErrorMessage, isValidEmail } from '../utils/errors';
 import type { RootStackScreenProps } from '../types';
 
 export default function Login({ navigation }: RootStackScreenProps<'Login'>) {
+  const { login, isGuest } = useContext(AuthContext);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { login } = useContext(AuthContext);
+  const passwordRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
-  // Após o login, o Routes troca para as telas logadas automaticamente.
-  const handleLogin = async () => {
+  // Após o login, o Routes troca para as telas do app (ou atualiza a sessão) automaticamente.
+  const doLogin = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      await login(email, password);
+      // Visitante que entrou numa conta: continua no app, então fecha esta tela.
+      if (isGuest && navigation.canGoBack()) navigation.goBack();
+    } catch (e) {
+      setError(authErrorMessage(e));
+      setLoading(false);
+    }
+  };
+
+  const handleLogin = () => {
     if (!isValidEmail(email)) {
       setError('Informe um e-mail válido.');
       return;
@@ -29,15 +45,19 @@ export default function Login({ navigation }: RootStackScreenProps<'Login'>) {
       setError('Informe sua senha.');
       return;
     }
-
-    setLoading(true);
-    setError(null);
-    try {
-      await login(email, password);
-    } catch (e) {
-      setError(authErrorMessage(e));
-      setLoading(false);
+    if (isGuest) {
+      // Entrar numa conta existente encerra a sessão de visitante: as listas dela não vão junto.
+      Alert.alert(
+        'Entrar em outra conta?',
+        'As listas que você criou sem cadastro ficam neste aparelho e não vão para essa conta. Para mantê-las, crie uma conta nova em vez de entrar.',
+        [
+          { text: 'Cancelar', style: 'cancel' },
+          { text: 'Entrar mesmo assim', style: 'destructive', onPress: doLogin },
+        ],
+      );
+      return;
     }
+    doLogin();
   };
 
   const handleForgotPassword = async () => {
@@ -48,7 +68,7 @@ export default function Login({ navigation }: RootStackScreenProps<'Login'>) {
     try {
       await requestPasswordReset(email);
       setError(null);
-      Alert.alert('Confira seu e-mail', `Enviamos um link para redefinir a senha para ${email.trim()}.`);
+      Alert.alert('Confira seu e-mail', `Se houver uma conta com ${email.trim()}, enviamos um link para redefinir a senha.`);
     } catch (e) {
       setError(authErrorMessage(e));
     }
@@ -56,14 +76,9 @@ export default function Login({ navigation }: RootStackScreenProps<'Login'>) {
 
   return (
     <Screen>
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
-        keyboardShouldPersistTaps="handled"
-      >
-        <Text accessibilityRole="header" className="mb-6 text-center text-3xl font-medium text-paper-white">
-          Faça login em sua conta.
-        </Text>
+      <ScreenHeader title="Entrar" onBack={navigation.canGoBack() ? () => navigation.goBack() : undefined} />
+      <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
+        <Text className="mb-6 text-base text-soft-text">Use o e-mail e a senha da sua conta.</Text>
 
         <TextField
           labelText="E-mail"
@@ -75,24 +90,36 @@ export default function Login({ navigation }: RootStackScreenProps<'Login'>) {
           }}
           keyboardType="email-address"
           autoCapitalize="none"
+          autoCorrect={false}
           autoComplete="email"
-          textContentType="emailAddress"
+          textContentType="username"
           returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => passwordRef.current?.focus()}
         />
-        <TextField
+        <PasswordField
+          ref={passwordRef}
           labelText="Senha"
           placeHolderText="Sua senha"
-          secureTextEntry
           value={password}
           onChangeText={(val) => {
             setPassword(val);
             setError(null);
           }}
-          autoComplete="password"
+          autoComplete="current-password"
           textContentType="password"
           returnKeyType="go"
           onSubmitEditing={handleLogin}
+          className="mb-1"
         />
+
+        <Pressable
+          onPress={handleForgotPassword}
+          accessibilityRole="button"
+          className="min-h-12 justify-center self-end px-1"
+        >
+          <Text className="text-sm text-aisle-cyan">Esqueceu a senha?</Text>
+        </Pressable>
 
         {error && (
           <Text className="mb-2 text-sm text-deficit-coral" accessibilityLiveRegion="polite" accessibilityRole="alert">
@@ -100,26 +127,18 @@ export default function Login({ navigation }: RootStackScreenProps<'Login'>) {
           </Text>
         )}
 
-        <AppButton onPress={handleLogin} loading={loading} loadingText="Entrando…" className="mt-4 w-full">
+        <AppButton onPress={handleLogin} loading={loading} loadingText="Entrando…" className="mt-2 w-full">
           Entrar
         </AppButton>
 
-        <Pressable
-          onPress={handleForgotPassword}
-          accessibilityRole="button"
-          className="min-h-12 justify-center self-center px-3"
-        >
-          <Text className="text-aisle-cyan">Esqueceu sua senha?</Text>
-        </Pressable>
-
         <HStack className="mt-4 flex-wrap items-center justify-center">
-          <Text className="text-soft-text">Ainda não tem cadastro?</Text>
+          <Text className="text-soft-text">Não tem conta?</Text>
           <Pressable
-            onPress={() => navigation.navigate('FormRegister')}
+            onPress={() => navigation.replace('FormRegister')}
             accessibilityRole="button"
             className="min-h-12 justify-center px-2"
           >
-            <Text className="font-medium text-aisle-cyan">Crie sua conta</Text>
+            <Text className="font-medium text-aisle-cyan">Criar conta</Text>
           </Pressable>
         </HStack>
       </ScrollView>

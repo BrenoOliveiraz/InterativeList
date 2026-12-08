@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Alert, FlatList } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
@@ -9,6 +9,8 @@ import Screen from '../components/Screen';
 import ScreenHeader from '../components/ScreenHeader';
 import ListCard from '../components/ListCard';
 import IconAction from '../components/IconAction';
+import CreateAccountPrompt from '../components/CreateAccountPrompt';
+import AuthContext from '../contexts/AuthContext';
 import { fetchSharedLists, leaveSharedList } from '../services/Api';
 import { colors } from '../theme';
 import { dataErrorMessage } from '../utils/errors';
@@ -16,11 +18,19 @@ import type { ShoppingList } from '../types';
 
 export default function SharedListsScreen() {
   const navigation = useNavigation();
+  const { user, isGuest } = useContext(AuthContext);
+  const email = user?.email ?? null;
   const [sharedLists, setSharedLists] = useState<ShoppingList[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Reassina quando o e-mail muda (visitante que acabou de criar conta).
   useEffect(() => {
+    if (!email) {
+      setLoading(false);
+      return undefined;
+    }
+    setLoading(true);
     const unsubscribe = fetchSharedLists(
       (lists) => {
         setSharedLists(lists);
@@ -35,7 +45,7 @@ export default function SharedListsScreen() {
     );
     if (!unsubscribe) setLoading(false);
     return unsubscribe;
-  }, []);
+  }, [email]);
 
   const confirmLeave = (list: ShoppingList) => {
     Alert.alert(
@@ -54,6 +64,18 @@ export default function SharedListsScreen() {
   };
 
   const body = () => {
+    if (isGuest) {
+      return (
+        <VStack className="flex-1 justify-center pb-12">
+          <CreateAccountPrompt
+            icon="account-multiple-outline"
+            title="Receba listas da sua casa"
+            body="As listas compartilhadas chegam pelo e-mail da sua conta. Crie uma para receber as listas de quem mora com você."
+          />
+        </VStack>
+      );
+    }
+
     if (loading) {
       return (
         <VStack className="flex-1 items-center justify-center">

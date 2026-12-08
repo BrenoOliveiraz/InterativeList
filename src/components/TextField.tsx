@@ -9,7 +9,7 @@ import {
   FormControlLabel,
   FormControlLabelText,
 } from './ui/form-control';
-import { Input, InputField } from './ui/input';
+import { Input, InputField, InputSlot } from './ui/input';
 import { colors } from '../theme';
 
 interface TextFieldProps extends Omit<TextInputProps, 'placeholder'> {
@@ -20,11 +20,13 @@ interface TextFieldProps extends Omit<TextInputProps, 'placeholder'> {
   helperText?: string;
   /** "canvas": direto sobre o fundo da tela; "card": dentro de um cartão. */
   surface?: 'canvas' | 'card';
+  /** Elemento à direita dentro do campo (ex.: mostrar senha). */
+  trailing?: React.ReactNode;
   className?: string;
 }
 
 const TextField = React.forwardRef<React.ComponentRef<typeof TextInput>, TextFieldProps>(function TextField(
-  { labelText, placeHolderText, errorText, helperText, surface = 'canvas', className = '', ...inputProps },
+  { labelText, placeHolderText, errorText, helperText, surface = 'canvas', trailing, className = '', ...inputProps },
   ref,
 ) {
   return (
@@ -33,7 +35,7 @@ const TextField = React.forwardRef<React.ComponentRef<typeof TextInput>, TextFie
         <FormControlLabelText className="text-sm text-soft-text">{labelText}</FormControlLabelText>
       </FormControlLabel>
       <Input
-        className={`h-12 rounded-xl px-4 ${
+        className={`h-12 rounded-xl ${trailing ? 'pl-4 pr-0' : 'px-4'} ${
           surface === 'canvas' ? 'border-aisle-gray bg-cart-shell' : 'border-transparent bg-aisle-gray'
         } data-[focus=true]:border-aisle-cyan data-[invalid=true]:border-danger-red`}
       >
@@ -46,6 +48,7 @@ const TextField = React.forwardRef<React.ComponentRef<typeof TextInput>, TextFie
           className="text-base text-paper-white"
           {...inputProps}
         />
+        {trailing ? <InputSlot>{trailing}</InputSlot> : null}
       </Input>
       {errorText ? (
         <FormControlError className="mt-1">

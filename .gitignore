@@ -33,3 +33,6 @@ yarn-error.*
 
 # typescript
 *.tsbuildinfo
+
+# Credenciais locais (use .env.example como modelo)
+.env

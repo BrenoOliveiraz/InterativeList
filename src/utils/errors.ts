@@ -22,9 +22,15 @@ export function authErrorMessage(error: unknown): string {
     case 'auth/network-request-failed':
       return 'Sem conexão. Verifique a internet e tente de novo.';
     case 'auth/email-already-in-use':
+    case 'auth/credential-already-in-use':
       return 'Já existe uma conta com este e-mail. Tente entrar.';
     case 'auth/weak-password':
       return 'A senha precisa ter pelo menos 6 caracteres.';
+    case 'auth/requires-recent-login':
+      return 'Por segurança, saia, entre de novo na sua conta e repita a ação.';
+    case 'auth/operation-not-allowed':
+    case 'auth/admin-restricted-operation':
+      return 'Esse tipo de acesso não está disponível no momento. Tente criar uma conta ou entrar.';
     default:
       return 'Algo deu errado. Tente de novo em instantes.';
   }

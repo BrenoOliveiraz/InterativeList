@@ -19,9 +19,10 @@
   <li><strong>Conta de visitante:</strong> ao abrir o app pela primeira vez, criamos uma conta anônima (um identificador aleatório) para guardar suas listas. Ela não tem nome nem e-mail.</li>
   <li><strong>Conta com e-mail:</strong> se você criar uma conta, guardamos seu nome e seu e-mail. A senha é processada pelo Firebase Authentication, do Google; o InterativeList nunca tem acesso a ela.</li>
   <li><strong>Conteúdo das listas:</strong> nomes das listas, itens, preços que você anota, o saldo que você informa e os e-mails das pessoas com quem você compartilha cada lista.</li>
+  <li><strong>Fotos dos itens:</strong> se você usar a câmera para fotografar um item, a foto é reduzida e enviada para o nosso armazenamento. O app só acessa a câmera quando você toca no botão de foto, e não acessa a galeria do celular.</li>
   <li><strong>Sessão no aparelho:</strong> um código de sessão fica salvo no armazenamento do seu celular para você não precisar entrar de novo a cada uso.</li>
 </ul>
-<p>O app <strong>não</strong> coleta localização, contatos, fotos, microfone nem dados de pagamento, <strong>não</strong> exibe anúncios e <strong>não</strong> usa ferramentas de análise ou rastreamento.</p>
+<p>O app <strong>não</strong> coleta localização, contatos, fotos da galeria, microfone nem dados de pagamento, <strong>não</strong> exibe anúncios e <strong>não</strong> usa ferramentas de análise ou rastreamento.</p>
 
 <h2>Para que usamos os dados</h2>
 <ul>
@@ -33,7 +34,8 @@
 
 <h2>Com quem os dados são compartilhados</h2>
 <ul>
-  <li><strong>Pessoas que você convida:</strong> quem recebe uma lista sua vê o nome da lista, os itens, os preços, o saldo e os e-mails de quem participa dela.</li>
+  <li><strong>Pessoas que você convida:</strong> quem recebe uma lista sua vê o nome da lista, os itens, as fotos dos itens, os preços, o saldo e os e-mails de quem participa dela.</li>
+  <li><strong>Supabase:</strong> as fotos dos itens ficam armazenadas no Supabase Storage. Cada foto é acessada por um link longo e aleatório; quem tiver o link consegue abrir a foto, por isso não fotografe documentos ou informações pessoais.</li>
   <li><strong>Google Firebase:</strong> os dados ficam armazenados nos servidores do Firebase (Google), que presta o serviço de login e de banco de dados. Esses servidores podem estar fora do Brasil. O Google trata os dados conforme os <a href="https://firebase.google.com/support/privacy">termos de privacidade do Firebase</a>.</li>
 </ul>
 
@@ -41,7 +43,7 @@
 <p>A comunicação entre o app e os servidores é criptografada (HTTPS). Regras de acesso no banco de dados garantem que cada lista só possa ser lida pelo dono e pelas pessoas com quem ela foi compartilhada.</p>
 
 <h2>Por quanto tempo guardamos</h2>
-<p>Os dados ficam guardados enquanto sua conta existir. Quando você exclui a conta, apagamos na hora o seu perfil, as listas que você criou e o seu e-mail das listas que outras pessoas compartilharam com você.</p>
+<p>Os dados ficam guardados enquanto sua conta existir. Quando você exclui a conta, apagamos na hora o seu perfil, as listas que você criou (com as fotos dos itens) e o seu e-mail das listas que outras pessoas compartilharam com você.</p>
 
 <h2>Como excluir sua conta e seus dados</h2>
 <p>No app, abra a aba <strong>Perfil</strong> e toque em <strong>Excluir conta</strong>. Se você não tem mais o app instalado, veja a página <a href="excluir-conta.html">Excluir conta e dados</a>.</p>

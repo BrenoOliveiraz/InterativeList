@@ -14,6 +14,8 @@ module.exports = {
     'balance-mint': '#86efac',
     'aisle-cyan': '#22d3ee',
     'aisle-cyan-strong': '#06b6d4',
+    'offer-orange': '#f26b3a',
+    'tag-red': '#e8364f',
     'deficit-coral': '#f87171',
     'shelf-amber': '#fbbf24',
     'danger-red': '#ef4444',

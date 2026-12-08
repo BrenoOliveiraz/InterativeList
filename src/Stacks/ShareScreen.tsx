@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View } from 'react-native';
 import { doc, updateDoc, arrayUnion } from 'firebase/firestore';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -13,6 +13,8 @@ import Screen from '../components/Screen';
 import ScreenHeader from '../components/ScreenHeader';
 import TextField from '../components/TextField';
 import AppButton from '../components/AppButton';
+import CreateAccountPrompt from '../components/CreateAccountPrompt';
+import AuthContext from '../contexts/AuthContext';
 import { colors } from '../theme';
 import { dataErrorMessage, isValidEmail } from '../utils/errors';
 import type { RootStackScreenProps } from '../types';
@@ -20,6 +22,7 @@ import type { RootStackScreenProps } from '../types';
 export default function ShareListScreen({ route, navigation }: RootStackScreenProps<'ShareListScreen'>) {
   const toast = useToast();
   const { listId } = route.params;
+  const { isGuest } = useContext(AuthContext);
 
   const [emailToShare, setEmailToShare] = useState('');
   const [loading, setLoading] = useState(false);
@@ -64,6 +67,22 @@ export default function ShareListScreen({ route, navigation }: RootStackScreenPr
       setLoading(false);
     }
   };
+
+  // Compartilhar exige e-mail dos dois lados: é aqui que o visitante é convidado a criar conta.
+  if (isGuest) {
+    return (
+      <Screen>
+        <ScreenHeader title="Compartilhar" onBack={() => navigation.goBack()} />
+        <VStack className="flex-1 justify-center pb-12">
+          <CreateAccountPrompt
+            icon="account-multiple-plus-outline"
+            title="Crie uma conta para compartilhar"
+            body="Quem recebe a lista precisa saber que ela é sua. Leva menos de um minuto, e esta e as outras listas continuam com você."
+          />
+        </VStack>
+      </Screen>
+    );
+  }
 
   return (
     <Screen>

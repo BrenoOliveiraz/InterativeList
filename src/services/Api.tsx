@@ -1,11 +1,20 @@
 import { auth, db } from './FirebaseConfig';
-import { createUserWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
+import {
+  createUserWithEmailAndPassword,
+  deleteUser,
+  EmailAuthProvider,
+  linkWithCredential,
+  sendPasswordResetEmail,
+  updateProfile,
+} from 'firebase/auth';
 import {
   arrayRemove,
+  arrayUnion,
   collection,
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
   onSnapshot,
   query,
   setDoc,
@@ -14,19 +23,66 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
+import { removeItemPhoto } from './supabase';
 import type { ListItem, ShoppingList } from '../types';
 
 // ─── Conta ──────────────────────────────────────────────────────────────────
 
-/** Cria a conta. Lança o erro do Firebase para a tela mostrar a mensagem certa. */
+/**
+ * Cria a conta. Se a pessoa está usando como visitante, a conta anônima é convertida
+ * (mesmo uid), então as listas criadas continuam dela. Lança o erro do Firebase.
+ */
 export async function handleRegistration(formData: { nome: string; email: string; senha: string }) {
   const email = formData.email.trim().toLowerCase();
-  const { user } = await createUserWithEmailAndPassword(auth, email, formData.senha);
-  await setDoc(doc(db, 'users', user.uid), {
-    uid: user.uid,
-    nome: formData.nome.trim(),
-    email,
-  });
+  const nome = formData.nome.trim();
+  const current = auth.currentUser;
+
+  const user = current?.isAnonymous
+    ? (await linkWithCredential(current, EmailAuthProvider.credential(email, formData.senha))).user
+    : (await createUserWithEmailAndPassword(auth, email, formData.senha)).user;
+
+  await updateProfile(user, { displayName: nome });
+  await setDoc(doc(db, 'users', user.uid), { uid: user.uid, nome, email });
+
+  // Listas criadas como visitante passam a ter o e-mail do dono, como as demais.
+  const owned = await getDocs(query(collection(db, 'lists'), where('ownerId', '==', user.uid)));
+  if (!owned.empty) {
+    const batch = writeBatch(db);
+    owned.docs.forEach((d) => batch.update(d.ref, { sharedWith: arrayUnion(email) }));
+    await batch.commit();
+  }
+}
+
+/**
+ * Exclui a conta e os dados dela (exigência da App Store e do Google Play):
+ * apaga as listas das quais é dona, sai das listas compartilhadas, apaga o perfil e o login.
+ * Pode lançar auth/requires-recent-login: a pessoa precisa entrar de novo e repetir.
+ */
+export async function deleteAccount() {
+  const user = auth.currentUser;
+  if (!user) throw new Error('Sua sessão expirou. Entre de novo.');
+
+  const batch = writeBatch(db);
+  const owned = await getDocs(query(collection(db, 'lists'), where('ownerId', '==', user.uid)));
+  owned.docs.forEach((d) => batch.delete(d.ref));
+
+  if (user.email) {
+    const email = user.email.toLowerCase();
+    const shared = await getDocs(query(collection(db, 'lists'), where('sharedWith', 'array-contains', email)));
+    shared.docs
+      .filter((d) => d.data().ownerId !== user.uid)
+      .forEach((d) => batch.update(d.ref, { sharedWith: arrayRemove(email) }));
+  }
+  batch.delete(doc(db, 'users', user.uid));
+  await batch.commit();
+
+  // Fotos dos itens das listas apagadas (Supabase). Falha em silêncio: a conta é excluída mesmo assim.
+  const photoPaths = owned.docs.flatMap((d) =>
+    ((d.data().items as ListItem[] | undefined) ?? []).map((item) => item.photoPath).filter(Boolean),
+  );
+  await Promise.all(photoPaths.map((path) => removeItemPhoto(path)));
+
+  await deleteUser(user);
 }
 
 export function requestPasswordReset(email: string) {
@@ -66,7 +122,7 @@ export async function handleSaveList(
   if (!name) throw new Error('Dê um nome para a lista.');
 
   const user = auth.currentUser;
-  if (!user || !user.email) throw new Error('Sua sessão expirou. Entre de novo.');
+  if (!user) throw new Error('Sua sessão expirou. Entre de novo.');
 
   const newListRef = doc(collection(db, 'lists'));
   await setDoc(newListRef, {
@@ -75,7 +131,8 @@ export async function handleSaveList(
     items,
     saldo,
     // O dono também fica em sharedWith para a lista aparecer na busca por e-mail.
-    sharedWith: [user.email.toLowerCase()],
+    // Visitante não tem e-mail: entra ao criar a conta (handleRegistration).
+    sharedWith: user.email ? [user.email.toLowerCase()] : [],
     ownerId: user.uid,
     // Novas listas vão para o fim até a pessoa reordenar.
     order: Date.now(),

@@ -26,7 +26,7 @@ Orçamento ao vivo e colaboração em tempo real valem o mesmo e formam o produt
 
 ## Capabilities and Constraints
 
-- Contas com e-mail/senha (Firebase Auth); listas e itens no Firestore com sincronização em tempo real.
+- Acesso: uso sem cadastro (visitante, conta anônima do Firebase) desde a primeira tela; a conta com e-mail/senha é pedida só ao compartilhar ou receber listas, e converte o visitante mantendo as listas. Exclusão de conta dentro do app (exigência da App Store e do Google Play). Listas e itens no Firestore com sincronização em tempo real.
 - Abas: Minhas Listas, Listas Compartilhadas e Perfil.
 - Listas: criar, renomear, remover, reordenar arrastando, compartilhar por e-mail; cada cartão mostra o progresso (itens marcados / total).
 - Itens: adicionar (sugestões ou texto livre), renomear, marcar como comprado, marcar como em falta na loja, informar preço (R$), reordenar arrastando.

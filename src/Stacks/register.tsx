@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ScrollView } from 'react-native';
+import React, { useContext, useRef, useState } from 'react';
+import { ScrollView, type TextInput } from 'react-native';
 
 import { HStack } from '../components/ui/hstack';
 import { Text } from '../components/ui/text';
@@ -7,7 +7,9 @@ import { Pressable } from '../components/ui/pressable';
 import Screen from '../components/Screen';
 import ScreenHeader from '../components/ScreenHeader';
 import TextField from '../components/TextField';
+import PasswordField from '../components/PasswordField';
 import AppButton from '../components/AppButton';
+import AuthContext from '../contexts/AuthContext';
 import { handleRegistration } from '../services/Api';
 import { authErrorMessage, isValidEmail } from '../utils/errors';
 import type { RootStackScreenProps } from '../types';
@@ -15,10 +17,13 @@ import type { RootStackScreenProps } from '../types';
 type Field = 'nome' | 'email' | 'senha';
 
 export default function FormRegister({ navigation }: RootStackScreenProps<'FormRegister'>) {
+  const { isGuest, refresh } = useContext(AuthContext);
   const [form, setForm] = useState({ nome: '', email: '', senha: '' });
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, string>>>({});
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const emailRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const passwordRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   const setField = (field: Field, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -35,13 +40,18 @@ export default function FormRegister({ navigation }: RootStackScreenProps<'FormR
     return Object.keys(next).length === 0;
   };
 
-  // Após o cadastro o Firebase autentica o usuário e o Routes troca para as telas logadas.
   const handleSubmit = async () => {
     if (!validate()) return;
     setLoading(true);
     setError(null);
     try {
       await handleRegistration(form);
+      if (isGuest) {
+        // Visitante convertido em conta: mesma sessão, então só atualiza e volta.
+        refresh();
+        navigation.goBack();
+      }
+      // Sem sessão: o Routes troca para as telas do app automaticamente.
     } catch (e) {
       setError(authErrorMessage(e));
       setLoading(false);
@@ -50,8 +60,14 @@ export default function FormRegister({ navigation }: RootStackScreenProps<'FormR
 
   return (
     <Screen>
-      <ScreenHeader title="Insira seus dados" onBack={() => navigation.goBack()} />
+      <ScreenHeader title="Criar conta" onBack={navigation.canGoBack() ? () => navigation.goBack() : undefined} />
       <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
+        <Text className="mb-6 text-base text-soft-text">
+          {isGuest
+            ? 'Suas listas continuam com você. Com a conta, você pode compartilhá-las e acessar em outro aparelho.'
+            : 'Com a conta, você compartilha listas com quem mora com você e acessa de qualquer aparelho.'}
+        </Text>
+
         <TextField
           labelText="Nome"
           placeHolderText="Como você quer ser chamado"
@@ -60,9 +76,13 @@ export default function FormRegister({ navigation }: RootStackScreenProps<'FormR
           errorText={fieldErrors.nome}
           autoComplete="name"
           textContentType="name"
+          autoCapitalize="words"
           returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => emailRef.current?.focus()}
         />
         <TextField
+          ref={emailRef}
           labelText="E-mail"
           placeHolderText="seu@email.com"
           value={form.email}
@@ -70,18 +90,22 @@ export default function FormRegister({ navigation }: RootStackScreenProps<'FormR
           errorText={fieldErrors.email}
           keyboardType="email-address"
           autoCapitalize="none"
+          autoCorrect={false}
           autoComplete="email"
-          textContentType="emailAddress"
+          textContentType="username"
           returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => passwordRef.current?.focus()}
         />
-        <TextField
+        <PasswordField
+          ref={passwordRef}
           labelText="Senha"
-          placeHolderText="Pelo menos 6 caracteres"
-          secureTextEntry
+          placeHolderText="Crie uma senha"
+          helperText="Pelo menos 6 caracteres."
           value={form.senha}
           onChangeText={(text) => setField('senha', text)}
           errorText={fieldErrors.senha}
-          autoComplete="password-new"
+          autoComplete="new-password"
           textContentType="newPassword"
           returnKeyType="go"
           onSubmitEditing={handleSubmit}
@@ -93,13 +117,17 @@ export default function FormRegister({ navigation }: RootStackScreenProps<'FormR
           </Text>
         )}
 
-        <AppButton onPress={handleSubmit} loading={loading} loadingText="Criando conta…" className="mt-4 w-full">
+        <AppButton onPress={handleSubmit} loading={loading} loadingText="Criando conta…" className="mt-2 w-full">
           Criar conta
         </AppButton>
 
         <HStack className="mt-4 flex-wrap items-center justify-center">
           <Text className="text-soft-text">Já tem conta?</Text>
-          <Pressable onPress={() => navigation.goBack()} accessibilityRole="button" className="min-h-12 justify-center px-2">
+          <Pressable
+            onPress={() => navigation.replace('Login')}
+            accessibilityRole="button"
+            className="min-h-12 justify-center px-2"
+          >
             <Text className="font-medium text-aisle-cyan">Entrar</Text>
           </Pressable>
         </HStack>

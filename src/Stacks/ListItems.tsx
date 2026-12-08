@@ -17,7 +17,10 @@ import Balance from '../components/Balance';
 import ItemRow from '../components/ItemRow';
 import AddItemsModal from '../components/AddItemsModal';
 import EditItemModal from '../components/EditItemModal';
+import PhotoViewer from '../components/PhotoViewer';
 import useList from '../hooks/useList';
+import useItemPhoto from '../hooks/useItemPhoto';
+import { removeItemPhoto } from '../services/supabase';
 import { colors } from '../theme';
 import { toCents } from '../utils/money';
 import type { ListItem, RootStackScreenProps } from '../types';
@@ -30,6 +33,9 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
 
   const [addOpen, setAddOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<{ id: string; name: string; missing: boolean } | null>(null);
+  const { uploadingId, takePhoto, removePhoto } = useItemPhoto(listId, updateItem);
+  const [viewingPhotoId, setViewingPhotoId] = useState<string | null>(null);
+  const viewingItem = items.find((item) => item.id === viewingPhotoId) ?? null;
 
   const totalCents = useMemo(
     () => items.filter((item) => item.selected).reduce((acc, item) => acc + toCents(item.price), 0),
@@ -74,9 +80,10 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
     setEditingItem(null);
   };
 
-  const handleRemoveItem = (id: string) => {
-    removeItem(id);
+  const handleRemoveItem = async (id: string) => {
+    const photoPath = items.find((item) => item.id === id)?.photoPath;
     setEditingItem(null);
+    if (await removeItem(id)) removeItemPhoto(photoPath);
   };
 
   const groupHeader = (label: string, count: number, isFirstRow: boolean) => (
@@ -99,6 +106,9 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
           onToggleMissing={(value) => toggleMissing(item.id, value)}
           onEdit={() => openEditItem(item)}
           onPrice={(price) => updateItem(item.id, { price })}
+          uploadingPhoto={uploadingId === item.id}
+          onTakePhoto={() => takePhoto(item)}
+          onOpenPhoto={() => setViewingPhotoId(item.id)}
         />
       </View>
     );
@@ -159,10 +169,10 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
           onBack={() => navigation.goBack()}
           right={
             <IconAction
-              icon="plus-circle"
+              icon="plus"
               label="Adicionar item"
               size={32}
-              color={colors.aisleCyan}
+              variant="primary"
               onPress={openNewItem}
               className="-mr-2"
             />
@@ -209,6 +219,20 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
         onToggleMissing={(id, value) => {
           toggleMissing(id, value);
           setEditingItem(null);
+        }}
+      />
+
+      <PhotoViewer
+        item={viewingItem}
+        onClose={() => setViewingPhotoId(null)}
+        onRetake={(item) => {
+          // Fecha antes de abrir a câmera para não empilhar telas.
+          setViewingPhotoId(null);
+          takePhoto(item);
+        }}
+        onRemove={(item) => {
+          setViewingPhotoId(null);
+          removePhoto(item);
         }}
       />
     </Screen>

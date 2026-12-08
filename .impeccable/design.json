@@ -144,6 +144,16 @@
         "displayName": "Ciano Forte",
         "canonical": "#06b6d4"
       },
+      "offer-orange": {
+        "role": "secondary",
+        "displayName": "Laranja de Oferta",
+        "canonical": "#f26b3a"
+      },
+      "tag-red": {
+        "role": "secondary",
+        "displayName": "Vermelho de Etiqueta",
+        "canonical": "#e8364f"
+      },
       "deficit-coral": {
         "role": "tertiary",
         "displayName": "Coral de Falta",
@@ -228,7 +238,7 @@
       "refersTo": "button-primary",
       "description": "Ação principal presa no rodapé (Nova Lista). Ciano com texto escuro.",
       "html": "<button class=\"ds-btn-primary\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg>Nova Lista</button>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px; background: #22d3ee; color: #171717; font-size: 16px; font-weight: 700; border: none; border-radius: 16px; } .ds-btn-primary:active { background: #06b6d4; } .ds-btn-primary:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }"
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px; background: linear-gradient(180deg, #f26b3a, #e8364f); color: #ffffff; font-size: 16px; font-weight: 700; border: none; border-radius: 16px; } .ds-btn-primary:active { opacity: 0.8; } .ds-btn-primary:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }"
     },
     {
       "name": "Form Button",

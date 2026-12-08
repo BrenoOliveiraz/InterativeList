@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "roboto",
+        "createdAt": "2026-12-07T22:50:09.581Z",
+        "reason": "Claude: DESIGN.md typography declares System (San Francisco / Roboto); docs pages use the same system stack"
+      }
+    ]
+  }
+}

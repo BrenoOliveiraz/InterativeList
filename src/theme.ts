@@ -17,10 +17,15 @@ export const colors = {
   balanceMint: c['balance-mint'],
   aisleCyan: c['aisle-cyan'],
   aisleCyanStrong: c['aisle-cyan-strong'],
+  offerOrange: c['offer-orange'],
+  tagRed: c['tag-red'],
   deficitCoral: c['deficit-coral'],
   shelfAmber: c['shelf-amber'],
   dangerRed: c['danger-red'],
 } as const;
+
+/** Gradiente do botão principal: laranja em cima, vermelho embaixo. */
+export const primaryGradient = [colors.offerOrange, colors.tagRed] as const;
 
 /** Alvo de toque mínimo: 48 dp (Android) cobre os 44 pt do iOS. */
 export const MIN_TOUCH = 48;

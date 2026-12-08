@@ -155,7 +155,7 @@ export default function MyListsScreen() {
         <AppButton
           footer
           onPress={() => navigation.navigate('AddList')}
-          leading={<MaterialCommunityIcons name="plus" size={22} color={colors.nightInk} />}
+          leading={<MaterialCommunityIcons name="plus" size={22} color={colors.paperWhite} />}
         >
           Nova Lista
         </AppButton>
