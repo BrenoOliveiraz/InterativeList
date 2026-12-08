@@ -19,6 +19,8 @@ import ListCard from '../components/ListCard';
 import IconAction from '../components/IconAction';
 import AppButton from '../components/AppButton';
 import { fetchUserLists, handleRemoveList, handleUpdateListOrder } from '../services/Api';
+import Participants from '../components/Participants';
+import useContacts from '../hooks/useContacts';
 import useReorderableData from '../hooks/useReorderableData';
 import { colors } from '../theme';
 import { dataErrorMessage } from '../utils/errors';
@@ -36,6 +38,7 @@ export default function MyListsScreen() {
   const [userLists, setUserLists] = useState<ShoppingList[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { contacts } = useContacts();
 
   useEffect(() => {
     const unsubscribe = fetchUserLists(
@@ -81,6 +84,7 @@ export default function MyListsScreen() {
   const renderItem: ReorderableListRenderItem<ShoppingList> = ({ item }) => (
     <ReorderableListCard
       list={item}
+      accessory={<Participants list={item} contacts={contacts} />}
       onPress={() =>
         navigation.navigate('ListScreen', {
           listId: item.id,

@@ -9,7 +9,7 @@ import Checkbox from './Checkbox';
 import Price from './Price';
 import SwipeToToggle from './SwipeToToggle';
 import { colors } from '../theme';
-import { parsePrice } from '../utils/money';
+import { formatBRL, itemQuantity, itemTotalCents, parsePrice } from '../utils/money';
 import type { ListItem } from '../types';
 
 interface ItemRowProps {
@@ -20,6 +20,8 @@ interface ItemRowProps {
   onToggleMissing: (missing: boolean) => void;
   onEdit: () => void;
   onPrice: (price: number | null) => void;
+  /** Abre o ajuste de quantidade. */
+  onQuantity: () => void;
   /** Foto sendo enviada para este item. */
   uploadingPhoto?: boolean;
   onTakePhoto: () => void;
@@ -38,12 +40,15 @@ export default function ItemRow({
   onToggleMissing,
   onEdit,
   onPrice,
+  onQuantity,
   uploadingPhoto = false,
   onTakePhoto,
   onOpenPhoto,
 }: ItemRowProps) {
   const checked = !!item.selected;
   const missing = !!item.missing;
+  const quantity = itemQuantity(item);
+  const hasPrice = parsePrice(item.price) !== null;
 
   const rowClass = isActive
     ? 'border border-aisle-cyan bg-lifted-gray'
@@ -65,6 +70,22 @@ export default function ItemRow({
         <Checkbox checked={checked} onChange={onToggle} label={item.name} />
 
         <Pressable
+          onPress={onQuantity}
+          accessibilityRole="button"
+          accessibilityLabel={`Quantidade de ${item.name}: ${quantity}`}
+          accessibilityHint="Toque para mudar a quantidade"
+          className="h-12 min-w-10 items-center justify-center rounded-md px-1 data-[active=true]:bg-cart-shell"
+        >
+          <Text
+            className={`text-sm font-bold ${
+              quantity > 1 ? (checked ? 'text-muted-label' : 'text-aisle-cyan') : 'text-muted-label'
+            }`}
+          >
+            {quantity}×
+          </Text>
+        </Pressable>
+
+        <Pressable
           onPress={onEdit}
           onLongPress={drag}
           delayLongPress={250}
@@ -75,7 +96,7 @@ export default function ItemRow({
           onAccessibilityAction={(event) => {
             if (event.nativeEvent.actionName === 'toggleMissing') onToggleMissing(!missing);
           }}
-          className="min-h-12 flex-1 justify-center px-1"
+          className="min-h-12 flex-1 justify-center pr-1"
         >
           <VStack>
             <Text
@@ -86,6 +107,9 @@ export default function ItemRow({
             >
               {item.name}
             </Text>
+            {quantity > 1 && hasPrice && !missing && (
+              <Text className="text-xs text-muted-label">{formatBRL(itemTotalCents(item))} no total</Text>
+            )}
             {missing && (
               <HStack className="items-center gap-1">
                 <MaterialCommunityIcons name="store-remove-outline" size={13} color={colors.shelfAmber} />

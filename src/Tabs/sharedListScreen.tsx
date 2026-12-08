@@ -10,6 +10,8 @@ import ScreenHeader from '../components/ScreenHeader';
 import ListCard from '../components/ListCard';
 import IconAction from '../components/IconAction';
 import CreateAccountPrompt from '../components/CreateAccountPrompt';
+import Participants from '../components/Participants';
+import useContacts from '../hooks/useContacts';
 import AuthContext from '../contexts/AuthContext';
 import { fetchSharedLists, leaveSharedList } from '../services/Api';
 import { colors } from '../theme';
@@ -23,6 +25,7 @@ export default function SharedListsScreen() {
   const [sharedLists, setSharedLists] = useState<ShoppingList[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { contacts } = useContacts();
 
   // Reassina quando o e-mail muda (visitante que acabou de criar conta).
   useEffect(() => {
@@ -87,7 +90,9 @@ export default function SharedListsScreen() {
     if (error) {
       return (
         <VStack className="flex-1 items-center justify-center px-6">
-          <Text className="text-center text-soft-text" accessibilityLiveRegion="polite">{error}</Text>
+          <Text className="text-center text-soft-text" accessibilityLiveRegion="polite">
+            {error}
+          </Text>
         </VStack>
       );
     }
@@ -111,6 +116,7 @@ export default function SharedListsScreen() {
         renderItem={({ item }) => (
           <ListCard
             list={item}
+            accessory={<Participants list={item} contacts={contacts} />}
             onPress={() => navigation.navigate('ListScreen', { listId: item.id, listName: item.name })}
             action={
               <IconAction

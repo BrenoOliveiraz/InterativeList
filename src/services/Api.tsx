@@ -48,7 +48,7 @@ export async function handleRegistration(formData: { nome: string; email: string
   const owned = await getDocs(query(collection(db, 'lists'), where('ownerId', '==', user.uid)));
   if (!owned.empty) {
     const batch = writeBatch(db);
-    owned.docs.forEach((d) => batch.update(d.ref, { sharedWith: arrayUnion(email) }));
+    owned.docs.forEach((d) => batch.update(d.ref, { sharedWith: arrayUnion(email), ownerEmail: email }));
     await batch.commit();
   }
 }
@@ -133,6 +133,7 @@ export async function handleSaveList(
     // O dono também fica em sharedWith para a lista aparecer na busca por e-mail.
     // Visitante não tem e-mail: entra ao criar a conta (handleRegistration).
     sharedWith: user.email ? [user.email.toLowerCase()] : [],
+    ...(user.email ? { ownerEmail: user.email.toLowerCase() } : {}),
     ownerId: user.uid,
     // Novas listas vão para o fim até a pessoa reordenar.
     order: Date.now(),

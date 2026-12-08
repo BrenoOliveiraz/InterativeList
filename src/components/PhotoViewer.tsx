@@ -18,15 +18,18 @@ interface PhotoViewerProps {
 /** Foto do item em tela cheia, com as opções de tirar outra ou remover. */
 export default function PhotoViewer({ item, onClose, onRetake, onRemove }: PhotoViewerProps) {
   const insets = useSafeAreaInsets();
-  const [loading, setLoading] = useState(true);
+  // Guarda qual URL já terminou de carregar, em vez de um liga/desliga: antes o onShow do
+  // modal religava o carregamento depois que a imagem (já em cache) tinha carregado, e o
+  // onLoadEnd não disparava de novo. O spinner ficava girando até a tela ser redesenhada.
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const visible = !!item?.photoUrl;
+  const loading = visible && loadedUrl !== item?.photoUrl;
 
   return (
     <Modal
       visible={visible}
       animationType="fade"
       onRequestClose={onClose}
-      onShow={() => setLoading(true)}
       statusBarTranslucent
       navigationBarTranslucent
     >
@@ -44,7 +47,8 @@ export default function PhotoViewer({ item, onClose, onRetake, onRemove }: Photo
               source={{ uri: item.photoUrl }}
               style={StyleSheet.absoluteFill}
               resizeMode="contain"
-              onLoadEnd={() => setLoading(false)}
+              // onLoadEnd também cobre erro de carregamento, para o spinner nunca ficar preso.
+              onLoadEnd={() => setLoadedUrl(item.photoUrl ?? null)}
               accessibilityLabel={`Foto de ${item.name}`}
             />
           )}

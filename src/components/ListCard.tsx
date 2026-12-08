@@ -13,9 +13,11 @@ interface ListCardProps {
   isActive?: boolean;
   /** Ação à direita (menu, sair da lista…). */
   action?: ReactNode;
+  /** Logo depois do nome (ex.: a pasta de participantes). */
+  accessory?: ReactNode;
 }
 
-export default function ListCard({ list, onPress, onLongPress, isActive = false, action }: ListCardProps) {
+export default function ListCard({ list, onPress, onLongPress, isActive = false, action, accessory }: ListCardProps) {
   const total = list.items?.length ?? 0;
   const checked = list.items?.filter((item) => item.selected).length ?? 0;
   const progress = total > 0 ? Math.round((checked / total) * 100) : 0;
@@ -56,9 +58,13 @@ export default function ListCard({ list, onPress, onLongPress, isActive = false,
         }}
       >
         <VStack className="gap-3">
-          <Text numberOfLines={2} className="text-lg font-medium text-paper-white">
-            {list.name}
-          </Text>
+          <HStack className="min-h-11 items-center gap-3">
+            {/* shrink, e não flex-1: a pasta fica colada logo depois do nome, sem ir para a ponta. */}
+            <Text numberOfLines={2} className="shrink text-lg font-medium text-paper-white">
+              {list.name}
+            </Text>
+            {accessory}
+          </HStack>
 
           {total > 0 ? (
             <VStack className="gap-1">

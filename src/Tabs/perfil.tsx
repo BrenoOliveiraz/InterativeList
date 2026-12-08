@@ -1,22 +1,41 @@
 import React, { useContext, useState } from 'react';
-import { Alert, ScrollView } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
+import { HStack } from '../components/ui/hstack';
 import { VStack } from '../components/ui/vstack';
 import { Text } from '../components/ui/text';
 import Screen from '../components/Screen';
 import ScreenHeader from '../components/ScreenHeader';
-import UserAvatar from '../components/Avatar';
+import PersonAvatar from '../components/PersonAvatar';
 import AppButton from '../components/AppButton';
+import IconAction from '../components/IconAction';
+import ContactModal from '../components/ContactModal';
 import CreateAccountPrompt from '../components/CreateAccountPrompt';
 import AuthContext from '../contexts/AuthContext';
+import useContacts from '../hooks/useContacts';
 import { deleteAccount, HandleUser, requestPasswordReset } from '../services/Api';
-import { authErrorMessage } from '../utils/errors';
+import { removeContact } from '../services/contacts';
+import { colors } from '../theme';
+import { authErrorMessage, dataErrorMessage } from '../utils/errors';
+import type { Contact } from '../types';
+
+function SectionTitle({ children }: { children: string }) {
+  return (
+    <Text accessibilityRole="header" className="mb-2 mt-8 text-xs font-bold text-muted-label">
+      {children}
+    </Text>
+  );
+}
 
 const ProfileScreen = () => {
   const { user, isGuest, logout } = useContext(AuthContext);
   const userData = HandleUser();
+  const { contacts, loading: loadingContacts } = useContacts();
   const [sendingReset, setSendingReset] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  // undefined: fechado; null: novo contato; Contact: editando.
+  const [editingContact, setEditingContact] = useState<Contact | null | undefined>(undefined);
 
   const name = user?.displayName || userData?.nome || '';
   const email = user?.email ?? userData?.email ?? '';
@@ -67,6 +86,22 @@ const ProfileScreen = () => {
     );
   };
 
+  const confirmRemoveContact = (contact: Contact) => {
+    Alert.alert(
+      'Remover contato?',
+      `${contact.name || contact.email} sai dos seus contatos. As listas já compartilhadas continuam com essa pessoa.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Remover',
+          style: 'destructive',
+          onPress: () =>
+            removeContact(contact.id).catch((e) => Alert.alert('Não foi possível remover', dataErrorMessage(e))),
+        },
+      ],
+    );
+  };
+
   if (isGuest) {
     return (
       <Screen inTabs>
@@ -85,14 +120,86 @@ const ProfileScreen = () => {
   return (
     <Screen inTabs>
       <ScreenHeader title="Perfil" />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ alignItems: 'center', paddingBottom: 24 }}>
-        <UserAvatar name={name} />
-        <Text accessibilityRole="header" className="mt-4 text-xl font-bold text-paper-white">
-          {name || ' '}
-        </Text>
-        <Text className="mb-8 text-base text-muted-label">{email}</Text>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 32 }}>
+        {/* Você */}
+        <HStack className="items-center gap-4 rounded-2xl bg-cart-shell p-4">
+          <PersonAvatar name={name} email={email} size={64} />
+          <VStack className="flex-1">
+            <Text accessibilityRole="header" className="text-xl font-bold text-paper-white" numberOfLines={1}>
+              {name || 'Sem nome'}
+            </Text>
+            <Text className="text-sm text-muted-label" numberOfLines={1}>
+              {email}
+            </Text>
+          </VStack>
+        </HStack>
 
-        <VStack className="w-full max-w-[320px] gap-3">
+        {/* Contatos */}
+        <HStack className="mt-8 items-center justify-between">
+          <Text accessibilityRole="header" className="text-xs font-bold text-muted-label">
+            CONTATOS{contacts.length ? ` · ${contacts.length}` : ''}
+          </Text>
+          <AppButton
+            variant="ghost"
+            onPress={() => setEditingContact(null)}
+            leading={<MaterialCommunityIcons name="account-plus-outline" size={18} color={colors.aisleCyan} />}
+            className="-mr-3 h-10 px-3"
+          >
+            Adicionar
+          </AppButton>
+        </HStack>
+
+        <VStack className="mt-2 overflow-hidden rounded-2xl bg-cart-shell">
+          {loadingContacts ? (
+            <VStack className="items-center p-6">
+              <ActivityIndicator color={colors.softText} accessibilityLabel="Carregando contatos" />
+            </VStack>
+          ) : contacts.length === 0 ? (
+            <VStack className="items-center gap-1 p-6">
+              <MaterialCommunityIcons name="account-group-outline" size={28} color={colors.mutedLabel} />
+              <Text className="text-center text-sm text-muted-label">
+                Salve quem mora com você para compartilhar listas com um toque, sem digitar o e-mail.
+              </Text>
+            </VStack>
+          ) : (
+            contacts.map((contact, index) => (
+              <HStack
+                key={contact.id}
+                className={`min-h-16 items-center gap-3 py-2 pl-4 pr-1 ${index > 0 ? 'border-t border-aisle-gray' : ''}`}
+              >
+                <PersonAvatar name={contact.name} email={contact.email} size={40} />
+                <VStack className="flex-1">
+                  <Text className="text-base text-paper-white" numberOfLines={1}>
+                    {contact.name || contact.email}
+                  </Text>
+                  {!!contact.name && (
+                    <Text className="text-xs text-muted-label" numberOfLines={1}>
+                      {contact.email}
+                    </Text>
+                  )}
+                </VStack>
+                <IconAction
+                  icon="pencil-outline"
+                  label={`Editar ${contact.name || contact.email}`}
+                  color={colors.softText}
+                  size={20}
+                  onPress={() => setEditingContact(contact)}
+                />
+                <IconAction
+                  icon="trash-can-outline"
+                  label={`Remover ${contact.name || contact.email}`}
+                  color={colors.deficitCoral}
+                  size={20}
+                  onPress={() => confirmRemoveContact(contact)}
+                />
+              </HStack>
+            ))
+          )}
+        </VStack>
+
+        {/* Conta */}
+        <SectionTitle>CONTA</SectionTitle>
+        <VStack className="gap-3">
           <AppButton variant="outline" onPress={handleChangePassword} loading={sendingReset} loadingText="Enviando…">
             Alterar senha
           </AppButton>
@@ -104,12 +211,18 @@ const ProfileScreen = () => {
             onPress={handleDelete}
             loading={deleting}
             loadingText="Excluindo…"
-            className="mt-6"
+            className="mt-4"
           >
             Excluir conta
           </AppButton>
         </VStack>
       </ScrollView>
+
+      <ContactModal
+        isOpen={editingContact !== undefined}
+        contact={editingContact}
+        onClose={() => setEditingContact(undefined)}
+      />
     </Screen>
   );
 };

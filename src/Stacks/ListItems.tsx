@@ -21,12 +21,13 @@ import ItemRow from '../components/ItemRow';
 import AddItemsModal from '../components/AddItemsModal';
 import EditItemModal from '../components/EditItemModal';
 import PhotoViewer from '../components/PhotoViewer';
+import QuantityModal from '../components/QuantityModal';
 import useList from '../hooks/useList';
 import useItemPhoto from '../hooks/useItemPhoto';
 import useReorderableData from '../hooks/useReorderableData';
 import { removeItemPhoto } from '../services/supabase';
 import { colors } from '../theme';
-import { toCents } from '../utils/money';
+import { itemQuantity, itemTotalCents } from '../utils/money';
 import type { ListItem, RootStackScreenProps } from '../types';
 
 /** Linha dentro da lista reordenável: pega o arraste e o estado ativo da célula. */
@@ -47,13 +48,16 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
     id: string;
     name: string;
     missing: boolean;
+    quantity: number;
   } | null>(null);
+  const [quantityItemId, setQuantityItemId] = useState<string | null>(null);
+  const quantityItem = items.find((item) => item.id === quantityItemId) ?? null;
   const { uploadingId, takePhoto, removePhoto } = useItemPhoto(listId, updateItem);
   const [viewingPhotoId, setViewingPhotoId] = useState<string | null>(null);
   const viewingItem = items.find((item) => item.id === viewingPhotoId) ?? null;
 
   const totalCents = useMemo(
-    () => items.filter((item) => item.selected).reduce((acc, item) => acc + toCents(item.price), 0),
+    () => items.filter((item) => item.selected).reduce((acc, item) => acc + itemTotalCents(item), 0),
     [items],
   );
   const checkedCount = items.filter((item) => item.selected).length;
@@ -85,10 +89,11 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
       id: item.id,
       name: item.name,
       missing: !!item.missing && !item.selected,
+      quantity: itemQuantity(item),
     });
 
-  const handleRenameItem = (id: string, name: string) => {
-    updateItem(id, { name });
+  const handleSaveItem = (id: string, changes: { name: string; quantity: number }) => {
+    updateItem(id, changes);
     setEditingItem(null);
   };
 
@@ -116,6 +121,7 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
           onToggleMissing={(value) => toggleMissing(item.id, value)}
           onEdit={() => openEditItem(item)}
           onPrice={(price) => updateItem(item.id, { price })}
+          onQuantity={() => setQuantityItemId(item.id)}
           uploadingPhoto={uploadingId === item.id}
           onTakePhoto={() => takePhoto(item)}
           onOpenPhoto={() => setViewingPhotoId(item.id)}
@@ -223,11 +229,20 @@ export default function ListScreen({ route, navigation }: RootStackScreenProps<'
       <EditItemModal
         item={editingItem}
         onClose={() => setEditingItem(null)}
-        onRename={handleRenameItem}
+        onSave={handleSaveItem}
         onRemove={handleRemoveItem}
         onToggleMissing={(id, value) => {
           toggleMissing(id, value);
           setEditingItem(null);
+        }}
+      />
+
+      <QuantityModal
+        item={quantityItem}
+        onClose={() => setQuantityItemId(null)}
+        onSave={(id, quantity) => {
+          updateItem(id, { quantity });
+          setQuantityItemId(null);
         }}
       />
 

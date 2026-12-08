@@ -1,42 +1,39 @@
 import React, { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import {
-  Modal,
-  ModalBackdrop,
-  ModalBody,
-  ModalCloseButton,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-} from './ui/modal';
+import { Modal, ModalBackdrop, ModalBody, ModalCloseButton, ModalContent, ModalFooter, ModalHeader } from './ui/modal';
 import { HStack } from './ui/hstack';
 import { Text } from './ui/text';
 import TextField from './TextField';
 import AppButton from './AppButton';
+import QuantityStepper from './QuantityStepper';
 import { colors } from '../theme';
 
 interface EditItemModalProps {
   /** Item em edição; null fecha o modal. */
-  item: { id: string; name: string; missing: boolean } | null;
+  item: { id: string; name: string; missing: boolean; quantity: number } | null;
   onClose: () => void;
-  onRename: (id: string, name: string) => void;
+  onSave: (id: string, changes: { name: string; quantity: number }) => void;
   onRemove: (id: string) => void;
   /** Mesmo comando do gesto de deslizar, para quem não descobre ou não usa gestos. */
   onToggleMissing: (id: string, missing: boolean) => void;
 }
 
-export default function EditItemModal({ item, onClose, onRename, onRemove, onToggleMissing }: EditItemModalProps) {
+export default function EditItemModal({ item, onClose, onSave, onRemove, onToggleMissing }: EditItemModalProps) {
   const [name, setName] = useState('');
+  const [quantity, setQuantity] = useState(1);
   const canSave = name.trim().length > 0;
 
   useEffect(() => {
-    if (item) setName(item.name);
+    if (item) {
+      setName(item.name);
+      setQuantity(item.quantity);
+    }
   }, [item]);
 
   const handleSave = () => {
     if (!item || !canSave) return;
-    onRename(item.id, name.trim());
+    onSave(item.id, { name: name.trim(), quantity });
   };
 
   const handleRemove = () => {
@@ -70,12 +67,14 @@ export default function EditItemModal({ item, onClose, onRename, onRemove, onTog
             placeHolderText="Nome do item"
             value={name}
             onChangeText={setName}
-            autoFocus
             autoCapitalize="sentences"
             returnKeyType="done"
             onSubmitEditing={handleSave}
             maxLength={80}
           />
+          <Text className="mb-2 text-sm text-soft-text">Quantidade</Text>
+          <QuantityStepper value={quantity} onChange={setQuantity} label={name || 'item'} />
+          <Text className="mb-4 mt-2 text-center text-xs text-muted-label">O preço do item é por unidade.</Text>
           {item && (
             <AppButton
               variant="outline"

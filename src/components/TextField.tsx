@@ -30,7 +30,7 @@ const TextField = React.forwardRef<React.ComponentRef<typeof TextInput>, TextFie
   ref,
 ) {
   return (
-    <FormControl isInvalid={!!errorText} className={`mb-4 ${className}`}>
+    <FormControl isInvalid={!!errorText} className={`${/mb-/.test(className) ? '' : 'mb-4'} ${className}`}>
       <FormControlLabel className="mb-1">
         <FormControlLabelText className="text-sm text-soft-text">{labelText}</FormControlLabelText>
       </FormControlLabel>

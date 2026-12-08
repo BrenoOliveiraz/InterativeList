@@ -42,12 +42,15 @@ export default function Routes() {
   }
 
   return (
-    <NavigationContainer theme={navigationTheme}>
-      <Stack.Navigator
-        // Trocar de conta remonta as telas, para nenhuma ficar presa aos dados da sessão anterior.
-        key={user?.uid ?? 'signed-out'}
-        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.nightInk } }}
-      >
+    <NavigationContainer
+      theme={navigationTheme}
+      // Trocar de conta recomeça a navegação do zero, para nenhuma tela ficar presa aos dados
+      // da sessão anterior. A chave fica no container, e não no Stack: o container guarda o
+      // estado e, ao remontar só o Stack, reaproveitava as telas presentes nos dois conjuntos
+      // (Login, FormRegister). Quem entrava ou criava conta caía de novo nelas, já logado.
+      key={user?.uid ?? 'signed-out'}
+    >
+      <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.nightInk } }}>
         {user ? (
           <>
             <Stack.Screen name="Tabs" component={Tabs} />

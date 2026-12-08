@@ -31,3 +31,16 @@ export function formatBRL(cents: number): string {
 export function formatPriceInput(value: number | null): string {
   return value === null ? '' : value.toFixed(2).replace('.', ',');
 }
+
+export const MAX_QUANTITY = 99;
+
+/** Quantidade do item, sempre entre 1 e MAX_QUANTITY (itens antigos não têm o campo). */
+export function itemQuantity(item: { quantity?: number }): number {
+  const qty = Math.round(item.quantity ?? 1);
+  return Number.isFinite(qty) ? Math.min(MAX_QUANTITY, Math.max(1, qty)) : 1;
+}
+
+/** Total do item em centavos: preço por unidade × quantidade. */
+export function itemTotalCents(item: { price?: unknown; quantity?: number }): number {
+  return toCents(item.price) * itemQuantity(item);
+}

@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Tappable from './Tappable';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, MIN_TOUCH } from '../theme';
 
@@ -13,17 +14,18 @@ interface CheckboxProps {
 /** Caixa de 24 px dentro de uma área de toque de 48 × 48. */
 export default function Checkbox({ checked, onChange, label }: CheckboxProps) {
   return (
-    <Pressable
+    <Tappable
       onPress={() => onChange(!checked)}
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
       accessibilityLabel={label}
-      style={({ pressed }) => [styles.hitArea, pressed && styles.pressed]}
+      style={styles.hitArea}
+      pressedStyle={styles.pressed}
     >
       <View style={[styles.box, checked ? styles.boxOn : styles.boxOff]}>
         {checked && <MaterialCommunityIcons name="check-bold" size={16} color={colors.nightInk} />}
       </View>
-    </Pressable>
+    </Tappable>
   );
 }
 

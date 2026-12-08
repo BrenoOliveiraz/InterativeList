@@ -27,11 +27,12 @@ export default function Login({ navigation }: RootStackScreenProps<'Login'>) {
     setLoading(true);
     setError(null);
     try {
+      // Entrar troca o usuário (inclusive de visitante para conta), e o Routes recomeça a
+      // navegação nas telas do app. Esta tela é desmontada; não precisa navegar daqui.
       await login(email, password);
-      // Visitante que entrou numa conta: continua no app, então fecha esta tela.
-      if (isGuest && navigation.canGoBack()) navigation.goBack();
     } catch (e) {
       setError(authErrorMessage(e));
+    } finally {
       setLoading(false);
     }
   };
@@ -68,7 +69,10 @@ export default function Login({ navigation }: RootStackScreenProps<'Login'>) {
     try {
       await requestPasswordReset(email);
       setError(null);
-      Alert.alert('Confira seu e-mail', `Se houver uma conta com ${email.trim()}, enviamos um link para redefinir a senha.`);
+      Alert.alert(
+        'Confira seu e-mail',
+        `Se houver uma conta com ${email.trim()}, enviamos um link para redefinir a senha.`,
+      );
     } catch (e) {
       setError(authErrorMessage(e));
     }
