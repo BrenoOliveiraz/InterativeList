@@ -53,6 +53,12 @@
       ]
     ],
     "description": "Lista de compras compartilhada em tempo real, com orçamento ao vivo.",
-    "backgroundColor": "#171717"
+    "backgroundColor": "#171717",
+    "extra": {
+      "eas": {
+        "projectId": "2f6ba568-40cc-441d-a0a3-b28a08202925"
+      }
+    },
+    "owner": "brenooouuu"
   }
 }
